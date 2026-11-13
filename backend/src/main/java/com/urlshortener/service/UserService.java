@@ -47,3 +47,56 @@ public class UserService {
             profilePicUrl = "https://api.dicebear.com/7.x/initials/svg?seed=" + request.getName();
         }
 
+        User user = User.builder()
+                .email(request.getEmail())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .name(request.getName())
+                .profilePic(profilePicUrl)
+                .build();
+
+        User savedUser = userRepository.save(user);
+        return mapToResponse(savedUser);
+    }
+
+    public UserResponse getUserDetails(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        return mapToResponse(user);
+    }
+
+    private String saveProfilePicture(MultipartFile file) {
+        try {
+            File dir = new File(uploadDir);
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+
+            String originalFilename = StringUtils.cleanPath(file.getOriginalFilename());
+            String extension = "";
+            int lastIndex = originalFilename.lastIndexOf('.');
+            if (lastIndex >= 0) {
+                extension = originalFilename.substring(lastIndex);
+            }
+            
+            String fileName = "dp-" + UUID.randomUUID() + extension;
+            Path targetPath = Paths.get(uploadDir).resolve(fileName);
+            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+
+            // Server base URL context will make it: /uploads/dp-...
+            return "http://localhost:8080/uploads/" + fileName;
+        } catch (IOException ex) {
+            throw new RuntimeException("Could not store file. Please try again!", ex);
+        }
+    }
+
+    public UserResponse mapToResponse(User user) {
+        return UserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .name(user.getName())
+                .profilePic(user.getProfilePic())
+                .role("authenticated") // matches react auth structure
+                .createdAt(user.getCreatedAt())
+                .build();
+    }
+}
