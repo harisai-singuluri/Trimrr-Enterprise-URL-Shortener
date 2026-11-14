@@ -49,3 +49,51 @@ public class UrlController {
         return ResponseEntity.ok(response);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUrl(
+            @PathVariable("id") Long id,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        urlService.deleteUrl(id, userDetails.getId());
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{id}/status")
+    public ResponseEntity<UrlResponse> toggleUrlStatus(
+            @PathVariable("id") Long id,
+            @RequestParam("isActive") Boolean isActive,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        UrlResponse response = urlService.toggleUrlStatus(id, isActive, userDetails.getId());
+        return ResponseEntity.ok(response);
+    }
+
+    // Public endpoint for resolving a short URL code (metadata check)
+    @GetMapping("/resolve/{code}")
+    public ResponseEntity<UrlResponse> resolveUrl(@PathVariable("code") String code) {
+        Url url = urlService.resolveUrl(code);
+        UrlResponse response = urlService.mapToResponse(url);
+        return ResponseEntity.ok(response);
+    }
+
+    // Public endpoint for unlocking password-protected short links
+    @PostMapping("/unlock/{code}")
+    public ResponseEntity<UnlockResponse> unlockUrl(
+            @PathVariable("code") String code,
+            @Valid @RequestBody UnlockRequest request) {
+        Url url = urlService.verifyPasswordAndResolve(code, request.getPassword());
+        return ResponseEntity.ok(UnlockResponse.builder()
+                .originalUrl(url.getOriginalUrl())
+                .title(url.getTitle())
+                .success(true)
+                .build());
+    }
+
+    // Public endpoint to generate live branded QR codes powered by ZXing Java Engine
+    @GetMapping("/preview-qr")
+    public ResponseEntity<java.util.Map<String, String>> previewQr(
+            @RequestParam("text") String text,
+            @RequestParam(value = "fgColor", defaultValue = "#0F172A") String fgColor,
+            @RequestParam(value = "bgColor", defaultValue = "#FFFFFF") String bgColor) {
+        String qr = qrCodeService.generateQrCodeBase64(text, 350, 350, fgColor, bgColor);
+        return ResponseEntity.ok(java.util.Map.of("qrCode", qr));
+    }
+}
