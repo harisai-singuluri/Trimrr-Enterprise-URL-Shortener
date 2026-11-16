@@ -134,3 +134,145 @@ export function CreateLink() {
             {errors.title && <Error message={errors.title} />}
           </div>
 
+          {/* Long URL */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider">
+              Destination URL *
+            </label>
+            <Input
+              id="longUrl"
+              placeholder="https://example.com/very-long-original-url"
+              value={formValues.longUrl}
+              onChange={handleChange}
+              className="border-slate-200 focus-visible:ring-indigo-500 text-slate-900"
+            />
+            {errors.longUrl && <Error message={errors.longUrl} />}
+          </div>
+
+          {/* Custom Alias */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider">
+              Custom Alias (Optional)
+            </label>
+            <div className="flex items-center gap-2">
+              <span className="px-3 py-2 bg-slate-50 border border-slate-200 text-slate-500 text-xs rounded-lg font-mono">
+                trim/
+              </span>
+              <Input
+                id="customUrl"
+                placeholder="my-cool-link"
+                value={formValues.customUrl}
+                onChange={handleChange}
+                className="border-slate-200 focus-visible:ring-indigo-500 text-slate-900"
+              />
+            </div>
+            {errors.customUrl && <Error message={errors.customUrl} />}
+          </div>
+
+          {/* Expiration Date */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-slate-400" />
+              Expiration Date (Optional)
+            </label>
+            <Input
+              id="expiresAt"
+              type="datetime-local"
+              value={formValues.expiresAt}
+              onChange={handleChange}
+              className="border-slate-200 focus-visible:ring-indigo-500 text-slate-900"
+            />
+          </div>
+
+          {/* Unique Feature: Password Protection */}
+          <div className="p-3.5 rounded-xl border border-indigo-100 bg-indigo-50/50 flex flex-col gap-2">
+            <label className="text-xs text-indigo-900 font-semibold flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 text-indigo-600" />
+              Passcode Protection (Optional)
+            </label>
+            <Input
+              id="password"
+              type="password"
+              placeholder="Set a secret passcode to lock this link"
+              value={formValues.password}
+              onChange={handleChange}
+              className="bg-white border-indigo-200 focus-visible:ring-indigo-500 text-slate-900 text-sm"
+            />
+            <p className="text-[11px] text-indigo-600/80">
+              Visitors must enter this passcode before being redirected.
+            </p>
+          </div>
+
+          {/* Unique Feature: Burner / Click Limit */}
+          <div className="p-3.5 rounded-xl border border-rose-100 bg-rose-50/50 flex flex-col gap-2">
+            <label className="text-xs text-rose-900 font-semibold flex items-center gap-1.5">
+              <Flame className="w-3.5 h-3.5 text-rose-600" />
+              Self-Destruct Click Limit (Optional)
+            </label>
+            <Input
+              id="maxClicks"
+              type="number"
+              min="1"
+              placeholder="e.g. 1 for single-use burner link, or 50"
+              value={formValues.maxClicks}
+              onChange={handleChange}
+              className="bg-white border-rose-200 focus-visible:ring-rose-500 text-slate-900 text-sm"
+            />
+            <p className="text-[11px] text-rose-600/80">
+              The link automatically self-destructs after reaching this many clicks.
+            </p>
+          </div>
+
+          {/* Unique Feature: Custom QR Code Colors */}
+          <div className="p-3.5 rounded-xl border border-violet-100 bg-violet-50/50 flex flex-col gap-2">
+            <label className="text-xs text-violet-900 font-semibold flex items-center gap-1.5">
+              <QrCode className="w-3.5 h-3.5 text-violet-600" />
+              Custom QR Studio Colors
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex items-center gap-2 bg-white p-2 rounded-lg border border-violet-200">
+                <input
+                  type="color"
+                  id="qrForegroundColor"
+                  value={formValues.qrForegroundColor}
+                  onChange={handleChange}
+                  className="w-7 h-7 rounded border-0 cursor-pointer"
+                />
+                <div className="text-xs text-slate-600">
+                  <span className="block font-medium">QR Dots</span>
+                  <span className="text-[10px] text-slate-400 font-mono">{formValues.qrForegroundColor}</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 bg-white p-2 rounded-lg border border-violet-200">
+                <input
+                  type="color"
+                  id="qrBackgroundColor"
+                  value={formValues.qrBackgroundColor}
+                  onChange={handleChange}
+                  className="w-7 h-7 rounded border-0 cursor-pointer"
+                />
+                <div className="text-xs text-slate-600">
+                  <span className="block font-medium">Background</span>
+                  <span className="text-[10px] text-slate-400 font-mono">{formValues.qrBackgroundColor}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {error && <Error message={error.message} />}
+
+        <DialogFooter className="sm:justify-end gap-2 pt-2 border-t border-slate-100">
+          <Button
+            type="button"
+            className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl px-6 h-11 w-full sm:w-auto shadow-md shadow-indigo-100 transition-all"
+            onClick={createNewLink}
+            disabled={loading}
+          >
+            {loading ? <BeatLoader size={8} color="white" /> : "Generate Short Link"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
