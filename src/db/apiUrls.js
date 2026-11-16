@@ -78,3 +78,69 @@ export async function createUrl({title, longUrl, customUrl, expiresAt, password,
     },
   });
 
+  return [{
+    id: url.id,
+    title: url.title,
+    original_url: url.originalUrl,
+    short_url: url.shortUrl,
+    custom_url: url.customUrl,
+    qr: url.qrCode,
+    qr_fg_color: url.qrForegroundColor,
+    qr_bg_color: url.qrBackgroundColor,
+    expires_at: url.expiresAt,
+    is_active: url.isActive,
+    click_count: url.clickCount,
+    max_clicks: url.maxClicks,
+    has_password: url.hasPassword,
+    is_expired: url.isExpired,
+    created_at: url.createdAt,
+  }];
+}
+
+export async function unlockUrl({code, password}) {
+  return await apiClient(`/urls/unlock/${code}`, {
+    method: "POST",
+    body: {password},
+  });
+}
+
+export async function previewQr({text, fgColor, bgColor}) {
+  const params = new URLSearchParams({
+    text: text || "https://example.com",
+    fgColor: fgColor || "#0F172A",
+    bgColor: bgColor || "#FFFFFF",
+  });
+  const data = await apiClient(`/urls/preview-qr?${params.toString()}`, {
+    method: "GET",
+  });
+  return data?.qrCode;
+}
+
+export async function deleteUrl(id) {
+  await apiClient(`/urls/${id}`, {
+    method: "DELETE",
+  });
+  return id;
+}
+
+export async function toggleUrlStatus({id, isActive}) {
+  const url = await apiClient(`/urls/${id}/status?isActive=${isActive}`, {
+    method: "PUT",
+  });
+
+  return {
+    id: url.id,
+    title: url.title,
+    original_url: url.originalUrl,
+    short_url: url.shortUrl,
+    custom_url: url.customUrl,
+    qr: url.qrCode,
+    expires_at: url.expiresAt,
+    is_active: url.isActive,
+    click_count: url.clickCount,
+    max_clicks: url.maxClicks,
+    has_password: url.hasPassword,
+    is_expired: url.isExpired,
+    created_at: url.createdAt,
+  };
+}
