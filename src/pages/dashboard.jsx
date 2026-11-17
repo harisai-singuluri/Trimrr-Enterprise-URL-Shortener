@@ -68,3 +68,88 @@ const Dashboard = () => {
           </CardContent>
         </Card>
 
+        {/* Total Clicks */}
+        <Card className="border border-slate-200/90 bg-white shadow-xs rounded-2xl">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-500 uppercase tracking-wider">
+              Total Visits
+            </CardTitle>
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
+              <MousePointerClick className="w-4 h-4" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-black text-slate-900">{totalClicksCount}</div>
+            <p className="text-xs text-slate-400 mt-1">Real-time aggregate link clicks</p>
+          </CardContent>
+        </Card>
+
+        {/* Active Links */}
+        <Card className="border border-slate-200/90 bg-white shadow-xs rounded-2xl">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-500 uppercase tracking-wider">
+              Active Links
+            </CardTitle>
+            <div className="w-9 h-9 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center text-violet-600">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-black text-slate-900">{activeLinksCount}</div>
+            <p className="text-xs text-slate-400 mt-1">Live links ready for redirection</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Header and Create Button */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-2">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+            Link Dashboard
+          </h1>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Manage your shortened links, monitor click traffic, and customize QR codes.
+          </p>
+        </div>
+        <CreateLink />
+      </div>
+
+      {/* Search Input Bar */}
+      <div className="relative">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <Input
+          type="text"
+          placeholder="Search by title, short code, or custom alias..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-10 h-11 bg-white border-slate-200 text-slate-900 focus-visible:ring-indigo-500 rounded-xl"
+        />
+      </div>
+
+      {error && <Error message={error?.message} />}
+
+      {/* List of Links */}
+      <div className="flex flex-col gap-4">
+        {filteredUrls && filteredUrls.length > 0 ? (
+          filteredUrls.map((url, i) => (
+            <LinkCard key={url.id || i} url={url} fetchUrls={fnUrls} />
+          ))
+        ) : !loading ? (
+          <div className="text-center py-16 px-4 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 mx-auto mb-3">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-slate-900">No links found</h3>
+            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              {searchQuery
+                ? "No links matched your search term. Try a different query."
+                : "You haven't shortened any links yet. Click 'Create Short Link' above to get started!"}
+            </p>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+};
+
+export default Dashboard;
