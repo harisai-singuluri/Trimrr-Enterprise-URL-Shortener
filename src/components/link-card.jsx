@@ -102,3 +102,108 @@ const LinkCard = ({url: initialUrl, fetchUrls}) => {
             </span>
           )}
 
+          {/* Burner / Max Clicks Badge */}
+          {url.max_clicks && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+              <Flame className="w-3 h-3 text-amber-600" />
+              {url.click_count || 0}/{url.max_clicks} Clicks
+            </span>
+          )}
+        </div>
+
+        {/* Short Link */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex items-center gap-2 bg-indigo-50/70 hover:bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-xl transition">
+            <LinkIcon className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+            <a
+              href={fullShortLink}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm sm:text-base font-bold text-indigo-600 hover:text-indigo-800 hover:underline"
+            >
+              {displayShortLink}
+            </a>
+            <button
+              onClick={copyToClipboard}
+              className="p-1 rounded-md text-indigo-500 hover:text-indigo-700 hover:bg-indigo-100 transition shrink-0 ml-1"
+              title="Copy Short Link"
+            >
+              {copied ? (
+                <span className="flex items-center gap-1 text-xs text-emerald-600 font-semibold">
+                  <Check className="w-3.5 h-3.5" /> Copied
+                </span>
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Original Destination */}
+        <a
+          href={url?.original_url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-700 hover:underline truncate max-w-xl"
+        >
+          <ExternalLink className="w-3 h-3 shrink-0 text-slate-400" />
+          <span className="truncate">{url?.original_url}</span>
+        </a>
+
+        {/* Timestamps & Clicks */}
+        <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-2 border-t border-slate-100 mt-auto">
+          <span>Created: {new Date(url?.created_at).toLocaleDateString()}</span>
+          <span>&bull;</span>
+          <span className="font-medium text-slate-600">Total Visits: {url?.click_count || 0}</span>
+          {url?.expires_at && (
+            <>
+              <span>&bull;</span>
+              <span className="text-amber-600 flex items-center gap-1">
+                <Calendar className="w-3 h-3" /> Expires: {new Date(url.expires_at).toLocaleDateString()}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex md:flex-col items-center justify-end gap-2 shrink-0 pt-2 md:pt-0">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleToggleStatus}
+          disabled={loadingToggle || url.is_expired}
+          className={`h-9 px-3 rounded-lg text-xs font-semibold gap-1.5 transition ${
+            url.is_active
+              ? "text-slate-700 hover:bg-slate-100"
+              : "text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200"
+          }`}
+        >
+          {loadingToggle ? (
+            <BeatLoader size={6} color="#4F46E5" />
+          ) : url.is_active ? (
+            <>
+              <EyeOff className="w-3.5 h-3.5 text-slate-500" /> Pause
+            </>
+          ) : (
+            <>
+              <Eye className="w-3.5 h-3.5 text-emerald-600" /> Enable
+            </>
+          )}
+        </Button>
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => fnDelete().then(() => fetchUrls())}
+          disabled={loadingDelete}
+          className="h-9 px-3 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700 border-slate-200 hover:border-rose-200 transition"
+        >
+          {loadingDelete ? <BeatLoader size={6} color="#E11D48" /> : <Trash2 className="w-3.5 h-3.5" />}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default LinkCard;
