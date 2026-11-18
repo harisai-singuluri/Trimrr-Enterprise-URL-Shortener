@@ -104,3 +104,117 @@ const QrStudioPage = () => {
             </div>
           </div>
 
+          {/* Color Customization */}
+          <div className="flex flex-col gap-3 pt-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <Palette className="w-3.5 h-3.5 text-indigo-600" /> Custom Color Scheme
+            </label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
+                <input
+                  type="color"
+                  value={fgColor}
+                  onChange={(e) => setFgColor(e.target.value)}
+                  className="w-10 h-10 rounded-lg cursor-pointer border-0 bg-transparent"
+                />
+                <div>
+                  <span className="block text-xs font-bold text-slate-700">QR Pattern</span>
+                  <span className="text-[11px] font-mono text-slate-400">{fgColor.toUpperCase()}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
+                <input
+                  type="color"
+                  value={bgColor}
+                  onChange={(e) => setBgColor(e.target.value)}
+                  className="w-10 h-10 rounded-lg cursor-pointer border-0 bg-transparent"
+                />
+                <div>
+                  <span className="block text-xs font-bold text-slate-700">Background</span>
+                  <span className="text-[11px] font-mono text-slate-400">{bgColor.toUpperCase()}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Preset Palettes */}
+          <div className="flex flex-col gap-2 pt-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+              Preset Palette Styles
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {QR_PALETTES.map((palette) => (
+                <button
+                  key={palette.name}
+                  type="button"
+                  onClick={() => {
+                    setFgColor(palette.fg);
+                    setBgColor(palette.bg);
+                  }}
+                  className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-left transition text-xs font-medium text-slate-700"
+                >
+                  <span
+                    className="w-4 h-4 rounded-full border border-slate-300 shadow-xs shrink-0"
+                    style={{backgroundColor: palette.fg}}
+                  />
+                  <span className="truncate">{palette.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Live Preview Card */}
+        <div className="lg:col-span-5 flex flex-col items-center gap-6 bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xs text-center">
+          <div className="w-full pb-3 border-b border-slate-100 flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Server Rendered &bull; 350x350
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
+              Java ZXing Engine
+            </span>
+          </div>
+
+          {/* QR Container */}
+          <div
+            className="p-4 rounded-2xl border border-slate-200 shadow-inner flex items-center justify-center transition-all min-h-[250px]"
+            style={{backgroundColor: bgColor}}
+          >
+            {loading ? (
+              <div className="text-xs font-medium text-slate-400 flex items-center gap-2">
+                <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />
+                Rendering on Java backend...
+              </div>
+            ) : qrDataUrl ? (
+              <img
+                src={qrDataUrl}
+                alt="Branded QR Code"
+                className="w-56 h-56 object-contain rounded-lg"
+              />
+            ) : (
+              <div className="w-56 h-56 flex items-center justify-center text-slate-400 text-xs">
+                Enter text to preview
+              </div>
+            )}
+          </div>
+
+          <div className="w-full flex flex-col gap-2.5">
+            <Button
+              onClick={handleDownload}
+              disabled={!qrDataUrl || loading}
+              className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md shadow-indigo-100 transition-all gap-2"
+            >
+              <Download className="w-4 h-4" /> Download High-Resolution PNG
+            </Button>
+            <p className="text-[11px] text-slate-400">
+              300 DPI Base64 PNG generated directly by Spring Boot backend.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default QrStudioPage;
