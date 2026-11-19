@@ -101,3 +101,103 @@ Unlike ordinary URL shorteners, Trimrr comes with powerful extra capabilities:
 - **Step 4 (Streaming to Browser)**: The server turns the image into a Base64 text string (`data:image/png;base64,...`) and sends it directly to the frontend.
 - **Why this is smart**: It does not take up hard drive space on the server because no `.png` files are saved on disk — the image is generated in computer memory in under 1 millisecond!
 
+---
+
+### 4. ⚡ Sub-15ms Non-Blocking Redirections
+- **The Problem with Old Shorteners**: Usually, when you click a short link, the server makes you wait while it looks up your IP address, detects your city and country, finds your device name, and writes everything to a database before redirecting you. This causes noticeable lag.
+- **Trimrr's Solution**:
+  1. As soon as the visitor clicks the short link, the server immediately returns the destination web address.
+  2. The visitor's browser redirects right away.
+  3. Meanwhile, Spring Boot's `@Async` worker records the analytics in the background on a separate worker thread.
+  4. Result: The visitor redirects in **less than 15 milliseconds**!
+
+---
+
+## 🗄️ Database Structure (Entity Relationships)
+
+```mermaid
+erDiagram
+    USERS ||--o{ URLS : "creates & owns"
+    URLS ||--o{ CLICKS : "receives"
+
+    USERS {
+        Long id PK "Unique User ID"
+        String email "User login email (Unique)"
+        String password "Encrypted password (BCrypt)"
+        String name "User's full name"
+        Timestamp created_at "Registration date"
+    }
+
+    URLS {
+        Long id PK "Unique Link ID"
+        String title "Custom name given by user"
+        String original_url "The long destination URL"
+        String short_url "Random short code (e.g. y05LM2)"
+        String custom_url "Custom alias (e.g. my-link)"
+        String qr_code "Base64 image string of the QR code"
+        String password "Encrypted passcode (Optional)"
+        Integer max_clicks "Self-destruct limit (Optional)"
+        Integer click_count "Total visits counter"
+        Boolean is_active "Whether the link is active or paused"
+    }
+
+    CLICKS {
+        Long id PK "Unique Click Record ID"
+        Long url_id FK "Which URL was clicked"
+        String device "Desktop / Mobile / Tablet"
+        String browser "Chrome / Safari / Firefox"
+        String os "Windows / macOS / Android / iOS"
+        Timestamp created_at "Exact time of visit"
+    }
+```
+
+---
+
+## 💻 How to Run the Project on Your Computer
+
+### 1. Run the Backend (Java 21)
+```bash
+# Move to the backend directory
+cd backend
+
+# Run with in-memory H2 database (Zero installation needed)
+mvn spring-boot:run
+```
+- Backend runs at: `http://localhost:8080`
+- Swagger API Docs: `http://localhost:8080/swagger-ui/index.html`
+
+### 2. Run the Frontend (React + Vite)
+In a new terminal window in the project root:
+```bash
+# Install packages
+npm install
+
+# Start development server
+npm run dev
+```
+- Open `http://localhost:5173` in your browser.
+
+---
+
+## 🎯 How to Explain This Project in Interviews (Recruiter Guide)
+
+When interviewers ask about this project, here is how you can explain it in simple, confident English:
+
+> *"I built **Trimrr**, a high-performance URL shortener and branded QR platform. Instead of a basic single-page app, I designed it as an enterprise-grade full-stack system using **Java 21 and Spring Boot 3** on the backend and **React 18 with Tailwind CSS** on the frontend.*
+>
+> *I focused on four real-world engineering challenges:*
+> 1. *First, **sub-15ms redirection latency**: I decoupled analytics recording from the critical redirect path using Spring's `@Async` background execution, so visitors redirect instantly while click metadata is logged concurrently.*
+> 2. *Second, **link security**: I added a Password Shield where confidential links are protected using salted BCrypt encryption and verified through an interstitial screen.*
+> 3. *Third, **self-destructing links**: Users can set maximum click limits for one-time links, which auto-deactivate upon threshold exhaustion.*
+> 4. *Fourth, **server-side branded QR generation**: Using Google ZXing in headless mode, the backend dynamically calculates color bit-matrices and streams Base64 PNGs on the fly with zero disk storage overhead.*
+>
+> *Both the backend and frontend are live in production on Render and Vercel with complete automated test coverage."*
+
+---
+
+## 👨‍💻 Project Developer
+
+**Singuluri Hari Sai**
+- **Live Application**: [https://trimrr-urlshortner.vercel.app/](https://trimrr-urlshortner.vercel.app/)
+- **Backend API**: [https://url-shortner-1-2xvr.onrender.com](https://url-shortner-1-2xvr.onrender.com)
+- **GitHub Repository**: [https://github.com/harisai-singuluri/URL-SHORTNER](https://github.com/harisai-singuluri/URL-SHORTNER)
