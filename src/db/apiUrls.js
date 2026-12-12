@@ -1,11 +1,7 @@
 import {apiClient} from "./apiClient";
 
-export async function getUrls() {
-  const urls = await apiClient("/urls", {
-    method: "GET",
-  });
-
-  return (urls || []).map(url => ({
+function mapUrlResponse(url) {
+  return {
     id: url.id,
     title: url.title,
     original_url: url.originalUrl,
