@@ -380,4 +380,32 @@ class RedirectAndAnalyticsIntegrationTest {
                 .andExpect(jsonPath("$.timestamp").isNumber());
     }
 
+    @Test
+    @DisplayName("RateLimitingFilter returns HTTP 429 with Retry-After and JSON error body on 31st /api/auth/login attempt")
+    void rateLimitingBlocks31stLoginAttemptWithRetryAfterAndJsonError() throws Exception {
+        String dedicatedIp = "198.51.100.42";
+
+        for (int i = 0; i < 30; i++) {
+            mockMvc.perform(post("/api/auth/login")
+                            .header("X-Forwarded-For", dedicatedIp)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"email\":\"ratelimit@example.com\",\"password\":\"wrongpass\"}"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(header().string("X-RateLimit-Limit", "30"))
+                    .andExpect(header().string("X-RateLimit-Remaining", String.valueOf(29 - i)));
+        }
+
+        mockMvc.perform(post("/api/auth/login")
+                        .header("X-Forwarded-For", dedicatedIp)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"ratelimit@example.com\",\"password\":\"wrongpass\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("X-RateLimit-Limit", "30"))
+                .andExpect(header().string("X-RateLimit-Remaining", "0"))
+                .andExpect(header().string("Retry-After", notNullValue()))
+                .andExpect(jsonPath("$.status").value(429))
+                .andExpect(jsonPath("$.error").value("Too Many Requests"))
+                .andExpect(jsonPath("$.message").value("Too many requests. Please wait a moment and try again."))
+                .andExpect(jsonPath("$.timestamp").isString());
+    }
 }
