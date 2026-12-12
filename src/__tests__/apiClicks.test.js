@@ -42,4 +42,16 @@ describe("apiClicks", () => {
     }
   });
 
+  it("getClicksForUrls returns [] immediately when urlIds is empty or null without calling fetch", async () => {
+    let fetchCalled = false;
+    globalThis.fetch = async () => {
+      fetchCalled = true;
+      return new Response("[]", { status: 200 });
+    };
+
+    assert.deepEqual(await getClicksForUrls([]), []);
+    assert.deepEqual(await getClicksForUrls(null), []);
+    assert.equal(fetchCalled, false);
+  });
+
 });
