@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/auth")
+@Tag(name = "Authentication", description = "User registration, login, and profile endpoints")
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
