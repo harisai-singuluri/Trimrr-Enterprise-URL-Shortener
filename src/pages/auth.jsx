@@ -13,9 +13,14 @@ function Auth() {
   const longLink = searchParams.get("createNew");
 
   useEffect(() => {
-    if (isAuthenticated && !loading)
-      navigate(`/dashboard?${longLink ? `createNew=${longLink}` : ""}`);
-  }, [isAuthenticated, loading, navigate, longLink]);
+    if (authReady && isAuthenticated && !loading) {
+      navigate(
+        longLink
+          ? `/dashboard?createNew=${encodeURIComponent(longLink)}`
+          : "/dashboard"
+      );
+    }
+  }, [authReady, isAuthenticated, loading, navigate, longLink]);
 
   return (
     <div className="pt-12 pb-20 flex flex-col items-center">
