@@ -28,7 +28,7 @@ public class UrlController {
     private final UrlService urlService;
     private final QrCodeService qrCodeService;
 
-    public UrlController(UrlService urlService, com.urlshortener.service.QrCodeService qrCodeService) {
+    public UrlController(UrlService urlService, QrCodeService qrCodeService) {
         this.urlService = urlService;
         this.qrCodeService = qrCodeService;
     }
