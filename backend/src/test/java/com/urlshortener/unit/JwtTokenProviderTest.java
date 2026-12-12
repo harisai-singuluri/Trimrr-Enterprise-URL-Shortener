@@ -102,4 +102,21 @@ class JwtTokenProviderTest {
         assertFalse(otherProvider.validateToken(token));
     }
 
+    @Test
+    @DisplayName("Fails validation for expired token")
+    void failsValidationOnExpiredToken() {
+        Key key = Keys.hmacShaKeyFor(VALID_SECRET.getBytes(StandardCharsets.UTF_8));
+        Date pastIssue = new Date(System.currentTimeMillis() - 120_000L);
+        Date pastExpiry = new Date(System.currentTimeMillis() - 10_000L);
+
+        String expiredToken = Jwts.builder()
+                .setSubject("42")
+                .setIssuedAt(pastIssue)
+                .setExpiration(pastExpiry)
+                .signWith(key, SignatureAlgorithm.HS256)
+                .compact();
+
+        assertFalse(tokenProvider.validateToken(expiredToken));
+    }
+
 }
