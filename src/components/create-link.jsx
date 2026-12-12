@@ -16,18 +16,11 @@ import useFetch from "@/hooks/use-fetch";
 import {createUrl} from "@/db/apiUrls";
 import {BeatLoader} from "react-spinners";
 import {Lock, Flame, QrCode, Sparkles, Plus, Calendar} from "lucide-react";
-
-const getLocalDateTimeMin = () => {
-  const now = new Date();
-  const offsetMs = now.getTimezoneOffset() * 60000;
-  return new Date(now.getTime() - offsetMs).toISOString().slice(0, 16);
-};
-
-const toUtcIsoString = (localDateTime) => {
-  if (!localDateTime) return null;
-  const parsed = new Date(localDateTime);
-  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
-};
+import {
+  getLocalDateTimeMin,
+  getLocalTimeZone,
+  toUtcIsoString,
+} from "@/lib/date-utils";
 
 const createInitialValues = (longLink = "") => ({
   title: "",
