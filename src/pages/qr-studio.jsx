@@ -156,7 +156,52 @@ const QrStudioPage = () => {
             </div>
           </div>
 
-          {/* Preset Palettes */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-600" /> QR Size
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {QR_SIZES.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setSize(option.value)}
+                    className={`py-2 px-2.5 rounded-xl border text-xs font-semibold transition ${
+                      size === option.value
+                        ? "border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                Error Correction Level
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                {ECC_LEVELS.map((level) => (
+                  <button
+                    key={level.value}
+                    type="button"
+                    onClick={() => setEcc(level.value)}
+                    className={`py-2 px-2.5 rounded-xl border text-xs font-semibold transition ${
+                      ecc === level.value
+                        ? "border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                    }`}
+                  >
+                    {level.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div className="flex flex-col gap-2 pt-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
               Preset Palette Styles
