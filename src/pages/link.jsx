@@ -239,8 +239,34 @@ const LinkPage = () => {
             </Button>
           </div>
 
-          {/* Delete Action */}
-          <div className="pt-2">
+          <div className="pt-2 flex flex-col gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <EditLink url={url} onUpdated={handleLinkUpdated} />
+
+              <Button
+                variant="outline"
+                onClick={handleToggleStatus}
+                disabled={loadingToggle || !url || url.is_expired}
+                className={`text-xs font-semibold h-10 rounded-xl gap-2 transition ${
+                  url?.is_active
+                    ? "text-slate-700 hover:bg-slate-100 border-slate-200"
+                    : "text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200"
+                }`}
+              >
+                {loadingToggle ? (
+                  <BeatLoader size={6} color="#4F46E5" />
+                ) : url?.is_active ? (
+                  <>
+                    <EyeOff className="w-3.5 h-3.5 text-slate-500" /> Pause Link
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-3.5 h-3.5 text-emerald-600" /> Resume Link
+                  </>
+                )}
+              </Button>
+            </div>
+
             <Button
               variant="outline"
               onClick={() =>
