@@ -27,7 +27,7 @@ const useFetch = (cb, options) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   return {data, loading, error, fn};
 };
