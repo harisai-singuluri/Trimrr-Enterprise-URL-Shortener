@@ -105,4 +105,12 @@ describe("apiClient & resolveAssetUrl", () => {
     assert.ok(calls[1].options.body instanceof FormData);
   });
 
+  it("returns null for non-JSON / 204 responses", async () => {
+    const { apiClient } = await loadApiClientWithEnv({});
+    globalThis.fetch = async () => new Response(null, { status: 204 });
+
+    const res = await apiClient("/urls/1", { method: "DELETE" });
+    assert.equal(res, null);
+  });
+
 });
