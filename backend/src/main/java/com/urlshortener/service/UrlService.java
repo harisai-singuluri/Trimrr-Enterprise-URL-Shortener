@@ -2,6 +2,7 @@ package com.urlshortener.service;
 
 import com.urlshortener.dto.UrlRequest;
 import com.urlshortener.dto.UrlResponse;
+import com.urlshortener.dto.UrlUpdateRequest;
 import com.urlshortener.entity.Url;
 import com.urlshortener.entity.User;
 import com.urlshortener.exception.BadRequestException;
@@ -76,13 +77,8 @@ public class UrlService {
         }
 
         Integer maxClicks = request.getMaxClicks();
-        if (maxClicks != null && (maxClicks < 1 || maxClicks > MAX_CLICKS_LIMIT)) {
-            throw new BadRequestException("Click limit must be between 1 and " + MAX_CLICKS_LIMIT + ".");
-        }
-
-        if (request.getExpiresAt() != null && !request.getExpiresAt().isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
-            throw new BadRequestException("Expiration date must be in the future.");
-        }
+        validateMaxClicks(maxClicks);
+        validateFutureExpiration(request.getExpiresAt());
 
         String fgColor = qrCodeService.normalizeHexColor(request.getQrForegroundColor(), "#0F172A");
         String bgColor = qrCodeService.normalizeHexColor(request.getQrBackgroundColor(), "#FFFFFF");
