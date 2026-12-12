@@ -101,4 +101,11 @@ class QrCodeServiceTest {
                 qrCodeService.generateQrCodeBase64("https://trimrr.io/bad-hex", 200, 200, badHex, "#FFFFFF"));
     }
 
+    @Test
+    @DisplayName("Normalizes null or blank hex color to default")
+    void normalizesBlankHexToDefault() {
+        assertEquals("#0F172A", qrCodeService.normalizeHexColor(null, "#0F172A"));
+        assertEquals("#FFFFFF", qrCodeService.normalizeHexColor("   ", "#FFFFFF"));
+    }
+
 }
