@@ -1,0 +1,73 @@
+package com.urlshortener.integration;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.urlshortener.security.RateLimitingFilter;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Integration tests verifying strict authentication, authorization,
+ * CORS, input validation, H2 console lockdown, and HTTP security headers.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class SecurityAndAuthorizationIntegrationTest {
+
+    private static final String ALLOWED_ORIGIN = "https://trimrr-urlshortner.vercel.app";
+    private static final String UNTRUSTED_ORIGIN = "https://evil.example.com";
+    private static final AtomicInteger IP_SEQUENCE = new AtomicInteger(1);
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private RateLimitingFilter rateLimitingFilter;
+
+    private String clientIp;
+
+    @BeforeEach
+    void setUp() {
+        rateLimitingFilter.reset();
+        int octet = (IP_SEQUENCE.getAndIncrement() % 250) + 1;
+        this.clientIp = "198.51.100." + octet;
+    }
+
+    @AfterEach
+    void tearDown() {
+        rateLimitingFilter.reset();
+    }
+
+}
