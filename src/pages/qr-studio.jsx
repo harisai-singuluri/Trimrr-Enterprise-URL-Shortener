@@ -55,7 +55,7 @@ const QrStudioPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [text, fgColor, bgColor]);
+  }, [text, fgColor, bgColor, size, ecc]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
