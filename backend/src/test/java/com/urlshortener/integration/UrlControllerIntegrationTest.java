@@ -299,4 +299,18 @@ class UrlControllerIntegrationTest {
         assertEquals(250, decodedImage.getHeight());
     }
 
+    @Test
+    @DisplayName("Malformed JSON payload returns HTTP 400 via HttpMessageNotReadableException")
+    void malformedJsonBodyReturnsHttp400() throws Exception {
+        String jwt = registerAndLogin("malformed-json");
+
+        mockMvc.perform(post("/api/urls")
+                        .header("Authorization", "Bearer " + jwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\": \"Broken Payload\", \"originalUrl\": "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Malformed request payload or invalid date/value format."));
+    }
 }
