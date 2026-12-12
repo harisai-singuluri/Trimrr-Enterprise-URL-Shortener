@@ -96,7 +96,6 @@ public class UrlController {
         return ResponseEntity.ok(response);
     }
 
-    // Public endpoint for unlocking password-protected short links
     @PostMapping("/unlock/{code}")
     public ResponseEntity<UnlockResponse> unlockUrl(
             @PathVariable("code") String code,
