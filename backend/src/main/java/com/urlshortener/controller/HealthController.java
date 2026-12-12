@@ -14,6 +14,7 @@ import java.sql.Connection;
 import java.util.Map;
 
 @RestController
+@Tag(name = "Health", description = "Service liveness and database readiness checks")
 public class HealthController {
 
     @GetMapping({"/", "/health", "/api/health"})
