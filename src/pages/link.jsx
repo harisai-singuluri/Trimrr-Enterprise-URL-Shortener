@@ -62,8 +62,7 @@ const LinkPage = () => {
 
   useEffect(() => {
     if (!error && loading === false) fnStats();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, error]);
+  }, [loading, error, fnStats]);
 
   useEffect(() => {
     if (error) {
