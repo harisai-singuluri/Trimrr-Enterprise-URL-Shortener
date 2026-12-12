@@ -1,10 +1,11 @@
 import DeviceStats from "@/components/device-stats";
+import {EditLink} from "@/components/edit-link";
 import Location from "@/components/location-stats";
 import {Button} from "@/components/ui/button";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import {UrlState} from "@/context";
 import {getClicksForUrl} from "@/db/apiClicks";
-import {deleteUrl, getUrl} from "@/db/apiUrls";
+import {deleteUrl, getUrl, toggleUrlStatus} from "@/db/apiUrls";
 import useFetch from "@/hooks/use-fetch";
 import {
   Copy,
