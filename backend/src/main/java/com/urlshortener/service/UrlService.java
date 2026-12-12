@@ -107,7 +107,11 @@ public class UrlService {
                 .build();
 
         Url savedUrl = urlRepository.save(url);
-        urlCacheService.put(savedUrl);
+        if (savedUrl.getMaxClicks() == null) {
+            urlCacheService.put(savedUrl);
+        } else {
+            urlCacheService.evict(savedUrl.getShortUrl(), savedUrl.getCustomUrl());
+        }
         return mapToResponse(savedUrl);
     }
 
@@ -196,6 +200,10 @@ public class UrlService {
      * so high-RPM redirect traffic does not contend on HikariCP connections.
      */
     public Url resolveUrl(String code) {
+        if (urlCacheService.isMissing(code)) {
+            throw new ResourceNotFoundException("Short URL not found");
+        }
+
         Optional<Url> cached = urlCacheService.get(code);
         boolean fromCache = cached.isPresent();
         Url url;
@@ -207,7 +215,10 @@ public class UrlService {
                 fromCache = false;
             }
             url = urlRepository.findByShortUrlOrCustomUrl(code)
-                    .orElseThrow(() -> new ResourceNotFoundException("Short URL not found"));
+                    .orElseThrow(() -> {
+                        urlCacheService.putMissing(code);
+                        return new ResourceNotFoundException("Short URL not found");
+                    });
         }
 
         if (!Boolean.TRUE.equals(url.getIsActive())) {
