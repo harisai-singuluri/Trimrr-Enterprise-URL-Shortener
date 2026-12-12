@@ -43,40 +43,31 @@ export async function getClicksForUrl(url_id) {
 }
 
 export const storeClicks = async ({id, originalUrl}) => {
-  try {
-    const res = parser.getResult();
-    const device = res.device?.type || (window.innerWidth < 768 ? "mobile" : "desktop");
-    const browser = res.browser?.name || "Unknown";
-    const os = res.os?.name || "Unknown";
+  const res = parser.getResult();
+  const device = res.device?.type || (window.innerWidth < 768 ? "mobile" : "desktop");
+  const browser = res.browser?.name || "Unknown";
+  const os = res.os?.name || "Unknown";
 
-    // Non-blocking background click logging
-    apiClient("/clicks", {
-      method: "POST",
-      body: {
-        urlId: id,
-        city: "Localhost",
-        country: "Localhost",
-        device,
-        browser,
-        os,
-        referrer: document.referrer || "Direct",
-      },
-    }).catch(err => console.error("Click logging non-blocking error:", err));
+  // Wait for atomic server-side click claim before navigating so mobile scans
+  // cannot abort the request and exhausted burner links never redirect.
+  await apiClient("/clicks", {
+    method: "POST",
+    keepalive: true,
+    body: {
+      urlId: id,
+      city: "Localhost",
+      country: "Localhost",
+      device,
+      browser,
+      os,
+      referrer: document.referrer || "Direct",
+    },
+  });
 
-    // Ensure absolute destination URL (prevents relative path misdirection)
-    let destination = originalUrl;
-    if (destination && !destination.startsWith("http://") && !destination.startsWith("https://")) {
-      destination = `https://${destination}`;
-    }
-
-    // Redirect user to destination immediately
-    window.location.href = destination;
-  } catch (error) {
-    console.error("Error redirecting:", error);
-    let destination = originalUrl;
-    if (destination && !destination.startsWith("http://") && !destination.startsWith("https://")) {
-      destination = `https://${destination}`;
-    }
-    window.location.href = destination;
+  let destination = originalUrl;
+  if (destination && !destination.startsWith("http://") && !destination.startsWith("https://")) {
+    destination = `https://${destination}`;
   }
+
+  window.location.href = destination;
 };
