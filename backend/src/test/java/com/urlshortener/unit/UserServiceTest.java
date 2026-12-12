@@ -52,4 +52,37 @@ class UserServiceTest {
         ReflectionTestUtils.setField(userService, "uploadDir", tempDir.toString());
     }
 
+    @Test
+    @DisplayName("Normalizes email and name on register and falls back to Dicebear avatar")
+    void registersWithNormalizedEmailAndDefaultAvatar() {
+        UserRegisterRequest request = UserRegisterRequest.builder()
+                .email("  Alice.Smith@Example.COM  ")
+                .name("  Alice Smith  ")
+                .password("plainPass123")
+                .build();
+
+        when(userRepository.existsByEmail("alice.smith@example.com")).thenReturn(false);
+        when(passwordEncoder.encode("plainPass123")).thenReturn("$2a$encoded");
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
+            User u = invocation.getArgument(0);
+            u.setId(10L);
+            return u;
+        });
+
+        UserResponse response = userService.register(request, null);
+
+        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(userCaptor.capture());
+
+        User persisted = userCaptor.getValue();
+        assertEquals("alice.smith@example.com", persisted.getEmail());
+        assertEquals("Alice Smith", persisted.getName());
+        assertEquals("$2a$encoded", persisted.getPassword());
+        assertEquals("https://api.dicebear.com/7.x/initials/svg?seed=Alice+Smith", persisted.getProfilePic());
+
+        assertEquals(10L, response.getId());
+        assertEquals("alice.smith@example.com", response.getEmail());
+        assertEquals("authenticated", response.getRole());
+    }
+
 }
