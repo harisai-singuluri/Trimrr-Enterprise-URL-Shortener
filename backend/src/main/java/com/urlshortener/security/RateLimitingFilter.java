@@ -185,7 +185,20 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             }
         }
         String remoteAddr = request.getRemoteAddr();
-        return remoteAddr != null && !remoteAddr.isBlank() ? remoteAddr : "unknown";
+        return remoteAddr != null && !remoteAddr.isBlank() ? remoteAddr.trim() : "unknown";
+    }
+
+    private boolean isValidIpToken(String token) {
+        if (token.isEmpty() || token.length() > MAX_IP_TOKEN_LENGTH || "unknown".equalsIgnoreCase(token)) {
+            return false;
+        }
+        for (int i = 0; i < token.length(); i++) {
+            char c = token.charAt(i);
+            if (Character.isWhitespace(c) || Character.isISOControl(c)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void maybeEvictStaleEntries(long now) {
