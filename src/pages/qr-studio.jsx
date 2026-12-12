@@ -228,7 +228,6 @@ const QrStudioPage = () => {
           </div>
         </div>
 
-        {/* Live Preview Card */}
         <div className="lg:col-span-5 flex flex-col items-center gap-6 bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xs text-center">
           <div className="w-full pb-3 border-b border-slate-100 flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
