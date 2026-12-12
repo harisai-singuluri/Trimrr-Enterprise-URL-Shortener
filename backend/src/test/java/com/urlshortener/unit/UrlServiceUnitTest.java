@@ -188,4 +188,49 @@ class UrlServiceUnitTest {
         verify(urlRepository, never()).save(any());
     }
 
+    @Test
+    @DisplayName("updateUrl regenerates QR code ONLY when QR colors change or QR is missing")
+    void updateUrlSelectiveQrRegeneration() {
+        Url existing = Url.builder()
+                .id(70L)
+                .title("Old Title")
+                .originalUrl("https://example.com/1")
+                .shortUrl("sel070")
+                .qrCode("data:image/png;base64,EXISTING_QR")
+                .qrForegroundColor("#0F172A")
+                .qrBackgroundColor("#FFFFFF")
+                .isActive(true)
+                .clickCount(0)
+                .user(owner)
+                .build();
+
+        when(urlRepository.findById(70L)).thenReturn(Optional.of(existing));
+        when(urlRepository.save(any(Url.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(qrCodeService.normalizeHexColor(anyString(), anyString())).thenAnswer(inv -> inv.getArgument(0));
+
+        // Same colors -> no QR regeneration
+        UrlUpdateRequest titleOnlyUpdate = UrlUpdateRequest.builder()
+                .title("New Title")
+                .qrForegroundColor("#0f172a")
+                .qrBackgroundColor("#ffffff")
+                .build();
+
+        UrlResponse unchangedQr = urlService.updateUrl(70L, titleOnlyUpdate, owner.getId());
+        assertEquals("data:image/png;base64,EXISTING_QR", unchangedQr.getQrCode());
+        verify(qrCodeService, never()).generateQrCodeBase64(anyString(), anyInt(), anyInt(), anyString(), anyString());
+
+        // Changed foreground color -> regenerates QR and evicts cache
+        when(qrCodeService.generateQrCodeBase64("https://trimrr.test/sel070", 300, 300, "#4F46E5", "#FFFFFF"))
+                .thenReturn("data:image/png;base64,NEW_INDIGO_QR");
+
+        UrlUpdateRequest colorChangeUpdate = UrlUpdateRequest.builder()
+                .qrForegroundColor("#4F46E5")
+                .build();
+
+        UrlResponse updatedQr = urlService.updateUrl(70L, colorChangeUpdate, owner.getId());
+        assertEquals("data:image/png;base64,NEW_INDIGO_QR", updatedQr.getQrCode());
+        verify(qrCodeService, times(1)).generateQrCodeBase64("https://trimrr.test/sel070", 300, 300, "#4F46E5", "#FFFFFF");
+        verify(urlCacheService, times(2)).evict("sel070", null);
+    }
+
 }
