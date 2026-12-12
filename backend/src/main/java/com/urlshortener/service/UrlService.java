@@ -262,11 +262,7 @@ public class UrlService {
 
     @Transactional
     public void deleteUrl(Long id, Long userId) {
-        Url url = urlRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Short URL not found"));
-        if (!url.getUser().getId().equals(userId)) {
-            throw new ForbiddenException("You do not have permission to delete this URL");
-        }
+        Url url = findOwnedUrl(id, userId, "You do not have permission to delete this URL");
         urlCacheService.evict(url.getShortUrl(), url.getCustomUrl());
         urlRepository.delete(url);
     }
