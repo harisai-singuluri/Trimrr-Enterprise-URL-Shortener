@@ -40,14 +40,14 @@ const TRUST_METRICS = [
     tone: "text-indigo-600 bg-indigo-50 border-indigo-100",
   },
   {
-    value: "BCrypt",
+    value: "Encrypted",
     label: "Passcode Shield",
     icon: ShieldCheck,
     tone: "text-violet-600 bg-violet-50 border-violet-100",
   },
   {
     value: "300 DPI",
-    label: "Branded ZXing QR",
+    label: "Custom Branded QR",
     icon: QrCode,
     tone: "text-rose-600 bg-rose-50 border-rose-100",
   },
@@ -56,10 +56,10 @@ const TRUST_METRICS = [
 const FEATURE_PILLARS = [
   {
     title: "Password Shield",
-    tag: "BCrypt Hashing",
+    tag: "Access Control",
     description:
-      "Lock confidential URLs behind a secret passcode stored with Spring Security BCrypt encryption. Visitors verify on a clean unlock gate before redirection.",
-    highlight: "Interactive /unlock/:id interstitial with rate-limited checks",
+      "Lock confidential URLs behind a secret passcode protected with salted one-way encryption. Visitors verify on a clean unlock gate before redirection.",
+    highlight: "Interactive /unlock/:id gate with rate-limited verification",
     icon: Lock,
     iconBox: "bg-indigo-50 border-indigo-100 text-indigo-600",
     tagStyle: "bg-indigo-50 text-indigo-700 border-indigo-100",
@@ -69,8 +69,8 @@ const FEATURE_PILLARS = [
     title: "Self-Destruct Links",
     tag: "Burner & Expiry",
     description:
-      "Set a maximum click cap or a local-timezone expiration timestamp. Once either threshold is hit, the server atomically deactivates the short link.",
-    highlight: "1-click secret handoffs, promo caps & UTC-synced expiry",
+      "Set a maximum click cap or a local-timezone expiration timestamp. Once either threshold is hit, the platform automatically deactivates the short link.",
+    highlight: "1-click secret handoffs, promo caps & timezone-synced expiry",
     icon: Flame,
     iconBox: "bg-rose-50 border-rose-100 text-rose-600",
     tagStyle: "bg-rose-50 text-rose-700 border-rose-100",
@@ -78,10 +78,10 @@ const FEATURE_PILLARS = [
   },
   {
     title: "Custom QR Studio",
-    tag: "ZXing Vector Matrix",
+    tag: "Brand Identity",
     description:
-      "Style foreground dots and backgrounds with custom hex colors or curated palettes. Rendered server-side by Google ZXing with instant PNG export.",
-    highlight: "350×350 high-contrast PNGs ready for print & packaging",
+      "Style foreground dots and backgrounds with custom hex colors or curated palettes. Export crisp 300 DPI PNG QR codes with tunable error correction.",
+    highlight: "High-contrast 250px to 500px PNGs ready for print & packaging",
     icon: QrCode,
     iconBox: "bg-violet-50 border-violet-100 text-violet-600",
     tagStyle: "bg-violet-50 text-violet-700 border-violet-100",
@@ -89,10 +89,10 @@ const FEATURE_PILLARS = [
   },
   {
     title: "Sub-15ms Redirection",
-    tag: "Java 21 @Async",
+    tag: "Ultra-Low Latency",
     description:
-      "Analytics telemetry—device type, OS, browser, and location—runs asynchronously off the critical HTTP thread so visitors never wait on logging.",
-    highlight: "Spring Boot 3 non-blocking pipeline with live telemetry",
+      "Analytics telemetry—device type, OS, browser, and location—runs asynchronously off the critical redirect path so visitors never wait on logging.",
+    highlight: "Non-blocking redirect pipeline built for 100k+ RPM scale",
     icon: Zap,
     iconBox: "bg-emerald-50 border-emerald-100 text-emerald-600",
     tagStyle: "bg-emerald-50 text-emerald-700 border-emerald-100",
@@ -106,16 +106,16 @@ const WORKFLOW_STEPS = [
     title: "Paste & Customize",
     subtitle: "Custom Alias, Passcode, Timeline, Burner Cap",
     description:
-      "Drop in any destination URL, choose a readable trim/ alias, and optionally attach a BCrypt passcode, UTC expiration date, or click limit.",
+      "Drop in any destination URL, choose a readable trim/ alias, and optionally attach a secret passcode, scheduled expiration date, or click limit.",
     icon: SlidersHorizontal,
     badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-100",
   },
   {
     step: "02",
     title: "Generate Branded QR",
-    subtitle: "Live Server-Side ZXing Color Matrix",
+    subtitle: "Live Custom Color Matrix",
     description:
-      "Preview your QR code with custom foreground and background hex colors generated directly by the Java ZXing engine and download at 300 DPI.",
+      "Preview your QR code with custom foreground and background hex colors, selectable output size, and instant 300 DPI PNG downloads.",
     icon: QrCode,
     badgeClass: "bg-violet-50 text-violet-700 border-violet-100",
   },
@@ -155,11 +155,11 @@ const TEAM_USE_CASES = [
     team: "Confidential Documents",
     summary: "Gate sensitive decks, contracts, and client portals cleanly.",
     example:
-      "Protect investor pitch decks, NDAs, or private Notion portals with BCrypt passcodes so forwarded links stay safe from unintended viewers.",
+      "Protect investor pitch decks, NDAs, or private Notion portals with encrypted passcodes so forwarded links stay safe from unintended viewers.",
     icon: FileLock2,
     iconClass: "bg-indigo-600 text-white",
     borderAccent: "hover:border-indigo-300",
-    points: ["BCrypt passcode unlock screen", "Scheduled link sunsetting"],
+    points: ["Encrypted passcode unlock screen", "Scheduled link sunsetting"],
   },
 ];
 
@@ -188,7 +188,7 @@ const LandingPage = () => {
       {/* Top Highlight Badge */}
       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50/90 border border-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold mb-6 shadow-xs transition hover:bg-indigo-100/70">
         <Sparkles className="w-4 h-4 text-indigo-600" />
-        <span>Enterprise URL Shortener &bull; Java Spring Boot &amp; React</span>
+        <span>Enterprise URL Platform &bull; Built for Speed &amp; Security</span>
       </div>
 
       {/* Hero Headline */}
@@ -200,7 +200,7 @@ const LandingPage = () => {
       </h1>
 
       <p className="text-base sm:text-lg text-slate-600 text-center max-w-2xl mb-8 leading-relaxed px-2">
-        Create fast, customizable short URLs with BCrypt password protection,
+        Create fast, customizable short URLs with passcode protection,
         self-destruct click limits, branded QR code styling, and non-blocking
         real-time analytics.
       </p>
@@ -455,7 +455,7 @@ const LandingPage = () => {
               How do Password-Protected URLs work?
             </AccordionTrigger>
             <AccordionContent className="text-slate-600 text-sm leading-relaxed pb-4">
-              When creating a short link, you can provide an optional passcode. The Java backend encrypts it using BCrypt. When a visitor opens the link, they are prompted for the passcode on a secure unlock screen before being redirected to the target URL.
+              When creating a short link, you can provide an optional passcode. It is stored with salted one-way encryption before saving. When a visitor opens the link, they are prompted for the passcode on a secure unlock screen before being redirected to the target URL.
             </AccordionContent>
           </AccordionItem>
 
@@ -476,15 +476,10 @@ const LandingPage = () => {
             className="border border-slate-200/80 rounded-xl px-5 bg-white shadow-xs"
           >
             <AccordionTrigger className="text-slate-900 font-semibold hover:no-underline py-4 text-left">
-              What technology stack powers this application?
+              How fast and reliable are redirects under high traffic?
             </AccordionTrigger>
             <AccordionContent className="text-slate-600 text-sm leading-relaxed pb-4">
-              The backend is built with{" "}
-              <strong>
-                Java 21, Spring Boot 3, Spring Security 6 with stateless JWT authentication, and Spring Data JPA
-              </strong>
-              . The frontend is built with{" "}
-              <strong>React 18, Vite, and Tailwind CSS</strong>.
+              Trimrr is engineered with non-blocking asynchronous click telemetry, in-memory hot-link caching, atomic usage counters, and per-IP rate limiting to sustain <strong>100k+ requests per minute</strong> while keeping redirect latency under <strong>15ms</strong>.
             </AccordionContent>
           </AccordionItem>
 
@@ -496,7 +491,7 @@ const LandingPage = () => {
               How does the QR Code customization work?
             </AccordionTrigger>
             <AccordionContent className="text-slate-600 text-sm leading-relaxed pb-4">
-              Using the Google ZXing library inside the Spring Boot backend, the server renders a Base64-encoded PNG image matching the exact foreground and background hex colors you configure in the UI.
+              Every short link and QR Studio export supports custom foreground and background hex colors, selectable dimensions up to 500px, and configurable L/M/Q/H error correction to guarantee crisp scanning across print and digital campaigns.
             </AccordionContent>
           </AccordionItem>
         </Accordion>
