@@ -24,6 +24,9 @@ public class QrCodeService {
     private static final int MIN_SIZE = 150;
     private static final int MAX_SIZE = 1024;
     private static final int MAX_TEXT_LENGTH = 2048;
+    private static final String DEFAULT_FG_COLOR = "#0F172A";
+    private static final String DEFAULT_BG_COLOR = "#FFFFFF";
+    private static final String DEFAULT_ECC = "M";
 
     public String generateQrCodeBase64(String text, int width, int height) {
         return generateQrCodeBase64(text, width, height, "#0F172A", "#FFFFFF");
