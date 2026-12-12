@@ -85,4 +85,19 @@ class UserServiceTest {
         assertEquals("authenticated", response.getRole());
     }
 
+    @Test
+    @DisplayName("Rejects duplicate normalized email with BadRequestException")
+    void rejectsDuplicateNormalizedEmail() {
+        UserRegisterRequest request = UserRegisterRequest.builder()
+                .email("  EXISTING@Trimrr.IO ")
+                .name("Existing")
+                .password("secret123")
+                .build();
+
+        when(userRepository.existsByEmail("existing@trimrr.io")).thenReturn(true);
+
+        assertThrows(BadRequestException.class, () -> userService.register(request, null));
+        verify(userRepository, never()).save(any());
+    }
+
 }
