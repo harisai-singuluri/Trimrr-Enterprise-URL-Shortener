@@ -129,7 +129,7 @@ export async function unlockUrl({code, password}) {
   });
 }
 
-export async function previewQr({text, fgColor, bgColor}) {
+export async function previewQr({text, fgColor, bgColor, size, ecc}) {
   const params = new URLSearchParams({
     text: text || "https://example.com",
     fgColor: fgColor || "#0F172A",
