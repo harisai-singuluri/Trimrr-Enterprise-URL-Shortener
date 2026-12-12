@@ -71,4 +71,41 @@ class UrlServiceUnitTest {
                 .thenReturn("data:image/png;base64,MOCK_QR");
     }
 
+    @Test
+    @DisplayName("createUrl uses custom alias, normalizes https://, encodes password, generates QR, and caches")
+    void createUrlWithCustomAliasAndHttpsNormalization() {
+        stubQrDefaults();
+        when(urlRepository.existsByCustomUrl("launch-day")).thenReturn(false);
+        when(urlRepository.existsByShortUrl("launch-day")).thenReturn(false);
+        when(passwordEncoder.encode("vault123")).thenReturn("$2a$vault");
+        when(urlRepository.save(any(Url.class))).thenAnswer(inv -> {
+            Url u = inv.getArgument(0);
+            u.setId(100L);
+            return u;
+        });
+
+        UrlRequest request = UrlRequest.builder()
+                .title("  Launch Link  ")
+                .originalUrl("example.com/product?id=7")
+                .customUrl("  launch-day  ")
+                .password(" vault123 ")
+                .maxClicks(25)
+                .expiresAt(LocalDateTime.now(ZoneOffset.UTC).plusDays(3))
+                .qrForegroundColor("#112233")
+                .qrBackgroundColor("#FFFFFF")
+                .build();
+
+        UrlResponse response = urlService.createUrl(request, owner);
+
+        assertEquals("Launch Link", response.getTitle());
+        assertEquals("https://example.com/product?id=7", response.getOriginalUrl());
+        assertEquals("launch-day", response.getShortUrl());
+        assertEquals("launch-day", response.getCustomUrl());
+        assertTrue(response.getHasPassword());
+        assertEquals("data:image/png;base64,MOCK_QR", response.getQrCode());
+
+        verify(qrCodeService).generateQrCodeBase64("https://trimrr.test/launch-day", 300, 300, "#112233", "#FFFFFF");
+        verify(urlCacheService).put(any(Url.class));
+    }
+
 }
