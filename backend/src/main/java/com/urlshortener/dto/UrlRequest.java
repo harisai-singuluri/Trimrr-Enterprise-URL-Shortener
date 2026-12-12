@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 public class UrlRequest {
 
     @NotBlank(message = "Original URL is required")
+    @Size(max = 2048, message = "Original URL must not exceed 2048 characters")
     private String originalUrl;
 
     @NotBlank(message = "Title is required")
