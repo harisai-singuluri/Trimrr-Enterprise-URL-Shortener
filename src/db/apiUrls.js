@@ -75,23 +75,51 @@ export async function createUrl({
     },
   });
 
-  return [{
-    id: url.id,
-    title: url.title,
-    original_url: url.originalUrl,
-    short_url: url.shortUrl,
-    custom_url: url.customUrl,
-    qr: url.qrCode,
-    qr_fg_color: url.qrForegroundColor,
-    qr_bg_color: url.qrBackgroundColor,
-    expires_at: url.expiresAt,
-    is_active: url.isActive,
-    click_count: url.clickCount,
-    max_clicks: url.maxClicks,
-    has_password: url.hasPassword,
-    is_expired: url.isExpired,
-    created_at: url.createdAt,
-  }];
+  return [mapUrlResponse(url)];
+}
+
+export async function updateUrl({
+  id,
+  title,
+  originalUrl,
+  expiresAt,
+  clearExpiresAt,
+  maxClicks,
+  clearMaxClicks,
+  qrForegroundColor,
+  qrBackgroundColor,
+}) {
+  const body = {};
+
+  if (title !== undefined) body.title = title;
+  if (originalUrl !== undefined) body.originalUrl = originalUrl;
+
+  if (clearExpiresAt) {
+    body.clearExpiresAt = true;
+  } else if (expiresAt !== undefined) {
+    body.expiresAt = expiresAt || null;
+  }
+
+  if (clearMaxClicks) {
+    body.clearMaxClicks = true;
+  } else if (maxClicks !== undefined) {
+    body.maxClicks =
+      maxClicks !== null && maxClicks !== "" ? parseInt(maxClicks, 10) : null;
+  }
+
+  if (qrForegroundColor !== undefined) {
+    body.qrForegroundColor = qrForegroundColor || "#0F172A";
+  }
+  if (qrBackgroundColor !== undefined) {
+    body.qrBackgroundColor = qrBackgroundColor || "#FFFFFF";
+  }
+
+  const url = await apiClient(`/urls/${id}`, {
+    method: "PUT",
+    body,
+  });
+
+  return mapUrlResponse(url);
 }
 
 export async function unlockUrl({code, password}) {
