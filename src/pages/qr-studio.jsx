@@ -82,7 +82,6 @@ const QrStudioPage = () => {
 
   return (
     <div className="pt-8 pb-20 max-w-6xl mx-auto px-4">
-      {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto mb-12">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-50 border border-violet-100 text-violet-700 text-xs sm:text-sm font-semibold mb-4 shadow-xs">
           <Palette className="w-4 h-4 text-violet-600" />
