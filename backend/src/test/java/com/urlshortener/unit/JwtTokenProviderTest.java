@@ -84,4 +84,22 @@ class JwtTokenProviderTest {
         assertThrows(IllegalArgumentException.class, () -> tokenProvider.generateToken(stringPrincipalAuth));
     }
 
+    @Test
+    @DisplayName("Fails validation when JWT signature is tampered or signed with another key")
+    void failsValidationOnTamperedSignature() {
+        String token = tokenProvider.generateToken(authForUser(7L, "bob@trimrr.io", "Bob"));
+
+        String[] parts = token.split("\\.");
+        assertEquals(3, parts.length);
+        // Flip the first character of the signature so actual HMAC bits change (the final base64url char holds padding bits).
+        char firstChar = parts[2].charAt(0);
+        char flipped = firstChar == 'A' ? 'B' : 'A';
+        String tampered = parts[0] + "." + parts[1] + "." + flipped + parts[2].substring(1);
+
+        assertFalse(tokenProvider.validateToken(tampered));
+
+        JwtTokenProvider otherProvider = new JwtTokenProvider("fedcba9876543210fedcba9876543210", ONE_HOUR_MS);
+        assertFalse(otherProvider.validateToken(token));
+    }
+
 }
