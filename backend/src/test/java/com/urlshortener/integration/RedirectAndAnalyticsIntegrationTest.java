@@ -35,6 +35,12 @@ import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
@@ -487,5 +493,93 @@ class RedirectAndAnalyticsIntegrationTest {
                 .andExpect(status().isFound())
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
                 .andExpect(header().string("Location", startsWith(normalizedFrontendUrl + "/?error=")));
+    }
+
+    @Test
+    @DisplayName("High-concurrency stress test: 100 virtual threads on viral link + 40 racing a 5-click burner cap")
+    void highConcurrencyVirtualThreadLoadAndBurnerRaceSafety() throws Exception {
+        AuthSession owner = registerAndLogin("scale-stress");
+
+        // 1. 100 concurrent virtual-thread requests against a hot cached link
+        JsonNode viralLink = createUrl(owner.jwt(), "Viral Campaign", "https://example.com/viral-scale", null, null);
+        long viralId = viralLink.get("id").asLong();
+        String viralCode = viralLink.get("shortUrl").asText();
+
+        int viralRequests = 100;
+        AtomicInteger viralOkCount = new AtomicInteger(0);
+        List<Throwable> viralErrors = new CopyOnWriteArrayList<>();
+        CountDownLatch viralStart = new CountDownLatch(1);
+
+        try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < viralRequests; i++) {
+                final int idx = i;
+                pool.submit(() -> {
+                    try {
+                        viralStart.await();
+                        MvcResult res = mockMvc.perform(get("/r/" + viralCode)
+                                        .header("X-Forwarded-For", "198.51.101." + (idx % 200)))
+                                .andExpect(status().isFound())
+                                .andReturn();
+                        if ("https://example.com/viral-scale".equals(res.getResponse().getHeader("Location"))) {
+                            viralOkCount.incrementAndGet();
+                        }
+                    } catch (Throwable t) {
+                        viralErrors.add(t);
+                    }
+                });
+            }
+            viralStart.countDown();
+            pool.shutdown();
+            assertTrue(pool.awaitTermination(30, TimeUnit.SECONDS));
+        }
+
+        assertTrue(viralErrors.isEmpty(), "Unexpected errors under 100-thread load: " + viralErrors);
+        assertEquals(viralRequests, viralOkCount.get());
+        assertEquals(viralRequests, urlRepository.findById(viralId).orElseThrow().getClickCount());
+
+        // 2. 40 concurrent virtual threads racing against a strict 5-click burner limit
+        JsonNode burnerLink = createUrl(owner.jwt(), "Concurrent Burner", "https://example.com/burner-race", null, 5);
+        long burnerId = burnerLink.get("id").asLong();
+        String burnerCode = burnerLink.get("shortUrl").asText();
+
+        int racingThreads = 40;
+        AtomicInteger allowedRedirects = new AtomicInteger(0);
+        AtomicInteger blockedRedirects = new AtomicInteger(0);
+        List<Throwable> burnerErrors = new CopyOnWriteArrayList<>();
+        CountDownLatch burnerStart = new CountDownLatch(1);
+
+        try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < racingThreads; i++) {
+                final int idx = i;
+                pool.submit(() -> {
+                    try {
+                        burnerStart.await();
+                        MvcResult res = mockMvc.perform(get("/r/" + burnerCode)
+                                        .header("X-Forwarded-For", "198.51.102." + (idx % 200)))
+                                .andExpect(status().isFound())
+                                .andReturn();
+                        String location = res.getResponse().getHeader("Location");
+                        if ("https://example.com/burner-race".equals(location)) {
+                            allowedRedirects.incrementAndGet();
+                        } else if (location != null && location.startsWith(normalizedFrontendUrl + "/?error=")) {
+                            blockedRedirects.incrementAndGet();
+                        }
+                    } catch (Throwable t) {
+                        burnerErrors.add(t);
+                    }
+                });
+            }
+            burnerStart.countDown();
+            pool.shutdown();
+            assertTrue(pool.awaitTermination(30, TimeUnit.SECONDS));
+        }
+
+        assertTrue(burnerErrors.isEmpty(), "Unexpected errors during burner concurrency race: " + burnerErrors);
+        assertEquals(5, allowedRedirects.get());
+        assertEquals(racingThreads - 5, blockedRedirects.get());
+
+        Url finalBurner = urlRepository.findById(burnerId).orElseThrow();
+        assertEquals(5, finalBurner.getClickCount());
+        assertFalse(finalBurner.getIsActive());
     }
 }
