@@ -14,7 +14,10 @@ const useFetch = (cb, options) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await cb(options, ...args);
+      const response =
+        args.length > 0 && optionsRef.current === undefined
+          ? await cbRef.current(...args)
+          : await cbRef.current(optionsRef.current, ...args);
       setData(response);
       setError(null);
     } catch (error) {
