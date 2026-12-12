@@ -62,4 +62,16 @@ class QrCodeServiceTest {
         assertEquals("#ff112233", qrCodeService.normalizeHexColor("  #ff112233  ", "#0F172A"));
     }
 
+    @Test
+    @DisplayName("Clamps width and height to [150, 1024]")
+    void clampsDimensionsToMinAndMax() throws IOException {
+        BufferedImage tooSmall = decodePng(qrCodeService.generateQrCodeBase64("https://trimrr.io/min", 10, -50));
+        assertEquals(150, tooSmall.getWidth());
+        assertEquals(150, tooSmall.getHeight());
+
+        BufferedImage tooLarge = decodePng(qrCodeService.generateQrCodeBase64("https://trimrr.io/max", 2500, 1500));
+        assertEquals(1024, tooLarge.getWidth());
+        assertEquals(1024, tooLarge.getHeight());
+    }
+
 }
