@@ -63,4 +63,16 @@ describe("apiAuth", () => {
     assert.deepEqual(JSON.parse(localStorage.getItem("user")), user);
   });
 
+  it("login throws Invalid credentials when token is missing in response", async () => {
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ user: { id: 1 } }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+
+    await assert.rejects(() => login({ email: "a@b.com", password: "pw" }), {
+      message: "Invalid credentials",
+    });
+  });
+
 });
