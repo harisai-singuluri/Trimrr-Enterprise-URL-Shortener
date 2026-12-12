@@ -149,7 +149,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
 
             Map<String, Object> body = new LinkedHashMap<>();
-            body.put("timestamp", Instant.now().toString());
+            body.put("timestamp", Instant.now(clock).toString());
             body.put("status", HttpStatus.TOO_MANY_REQUESTS.value());
             body.put("error", "Too Many Requests");
             body.put("message", "Too many requests. Please wait a moment and try again.");
