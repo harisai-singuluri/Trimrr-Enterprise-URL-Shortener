@@ -98,23 +98,44 @@ describe("apiClicks", () => {
     assert.equal(single[0].url_id, 5);
   });
 
-  it("storeClicks logs click payload asynchronously and normalizes destination redirect URL", async () => {
+  it("storeClicks logs click payload with keepalive and normalizes destination redirect URL", async () => {
     globalThis.window = { innerWidth: 1280, location: { href: "" } };
     globalThis.document = { referrer: "https://google.com" };
 
     let capturedBody;
+    let capturedKeepalive;
     globalThis.fetch = async (url, options) => {
       assert.equal(url, "/api/clicks");
       assert.equal(options.method, "POST");
+      capturedKeepalive = options.keepalive;
       capturedBody = JSON.parse(options.body);
       return new Response(null, { status: 204 });
     };
 
     await storeClicks({ id: 42, originalUrl: "example.com/landing" });
 
+    assert.equal(capturedKeepalive, true);
     assert.equal(globalThis.window.location.href, "https://example.com/landing");
     assert.equal(capturedBody.urlId, 42);
     assert.equal(capturedBody.device, "desktop");
     assert.equal(capturedBody.referrer, "https://google.com");
+  });
+
+  it("storeClicks rejects without redirecting when the click limit has been reached", async () => {
+    globalThis.window = { innerWidth: 390, location: { href: "https://trimrr.app/burner5" } };
+    globalThis.document = { referrer: "" };
+
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ message: "Maximum click limit reached" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+
+    await assert.rejects(
+      () => storeClicks({ id: 99, originalUrl: "https://example.com/secret" }),
+      /Maximum click limit reached/
+    );
+
+    assert.equal(globalThis.window.location.href, "https://trimrr.app/burner5");
   });
 });
