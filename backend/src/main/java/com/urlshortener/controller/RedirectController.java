@@ -108,6 +108,7 @@ public class RedirectController {
         if (ua == null) return "desktop";
         String lower = ua.toLowerCase(Locale.ROOT);
         if (lower.contains("tablet") || lower.contains("ipad")) return "tablet";
+        if (lower.contains("mobile") || lower.contains("android") || lower.contains("iphone")) return "mobile";
         return "desktop";
     }
 }
