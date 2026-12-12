@@ -91,4 +91,14 @@ class QrCodeServiceTest {
                 qrCodeService.generateQrCodeBase64("https://trimrr.io/bad-ecc", 200, 200, "#0F172A", "#FFFFFF", ecc));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"0F172A", "#12345", "#1234567", "#GGGGGG", "red", "#123456789"})
+    @DisplayName("Rejects malformed hex colors with BadRequestException")
+    void rejectsInvalidHexColors(String badHex) {
+        assertThrows(BadRequestException.class, () ->
+                qrCodeService.normalizeHexColor(badHex, "#0F172A"));
+        assertThrows(BadRequestException.class, () ->
+                qrCodeService.generateQrCodeBase64("https://trimrr.io/bad-hex", 200, 200, badHex, "#FFFFFF"));
+    }
+
 }
