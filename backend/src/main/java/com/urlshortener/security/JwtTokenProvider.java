@@ -59,7 +59,7 @@ public class JwtTokenProvider {
         return Jwts.builder()
                 .setId(UUID.randomUUID().toString())
                 .setSubject(Long.toString(userDetails.getId()))
-                .setIssuedAt(new Date())
+                .setIssuedAt(now)
                 .setExpiration(expiryDate)
                 .claim("email", userDetails.getUsername())
                 .claim("name", userDetails.getUser().getName())
