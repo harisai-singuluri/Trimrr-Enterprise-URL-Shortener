@@ -89,6 +89,7 @@ public class UrlController {
     }
 
     @GetMapping("/resolve/{code}")
+    @Operation(summary = "Resolve public metadata for a short URL code")
     public ResponseEntity<UrlResponse> resolveUrl(@PathVariable("code") String code) {
         Url url = urlService.resolveUrl(code);
         UrlResponse response = urlService.mapToResponse(url);
