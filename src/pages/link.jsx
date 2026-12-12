@@ -120,7 +120,6 @@ const LinkPage = () => {
         <BarLoader className="mb-2" width={"100%"} color="#4F46E5" />
       )}
 
-      {/* Back to Dashboard */}
       <div>
         <Link
           to="/dashboard"
