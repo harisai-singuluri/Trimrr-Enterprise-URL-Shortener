@@ -18,9 +18,11 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/urls")
+@Tag(name = "URLs", description = "Short link management, resolution, password unlock, and QR preview")
 public class UrlController {
 
     private final UrlService urlService;
