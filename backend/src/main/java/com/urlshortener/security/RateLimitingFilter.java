@@ -120,7 +120,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         String clientIp = extractClientIp(request);
         String key = tier.name() + ":" + clientIp;
 
-        long now = System.currentTimeMillis();
+        long now = clock.millis();
         maybeEvictStaleEntries(now);
 
         WindowCounter counter = counters.get(key);
