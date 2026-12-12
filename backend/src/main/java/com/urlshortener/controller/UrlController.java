@@ -79,6 +79,7 @@ public class UrlController {
     }
 
     @PutMapping("/{id}/status")
+    @Operation(summary = "Activate or deactivate a shortened URL")
     public ResponseEntity<UrlResponse> toggleUrlStatus(
             @PathVariable("id") Long id,
             @RequestParam("isActive") Boolean isActive,
