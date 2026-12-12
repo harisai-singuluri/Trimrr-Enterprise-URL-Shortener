@@ -1,7 +1,7 @@
 import {storeClicks} from "@/db/apiClicks";
 import {getLongUrl} from "@/db/apiUrls";
 import useFetch from "@/hooks/use-fetch";
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 import {useParams, useNavigate, Link} from "react-router-dom";
 import {BarLoader} from "react-spinners";
 import {ShieldAlert, ArrowLeft} from "lucide-react";
@@ -10,10 +10,12 @@ import {Button} from "@/components/ui/button";
 const RedirectLink = () => {
   const {id} = useParams();
   const navigate = useNavigate();
+  const [clickError, setClickError] = useState(null);
 
   const {loading, data, error, fn} = useFetch(getLongUrl, id);
 
   useEffect(() => {
+    setClickError(null);
     fn();
   }, [id, fn]);
 
@@ -31,6 +33,8 @@ const RedirectLink = () => {
       storeClicks({
         id: data.id,
         originalUrl: data.original_url,
+      }).catch((err) => {
+        setClickError(err || new Error("This link has reached its usage limit."));
       });
     }
   }, [loading, data, id, navigate]);
@@ -46,7 +50,8 @@ const RedirectLink = () => {
     );
   }
 
-  if (error || (data && (!data.is_active || data.is_expired))) {
+  const activeError = error || clickError;
+  if (activeError || (data && (!data.is_active || data.is_expired))) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center">
         <div className="w-16 h-16 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center mb-4 text-rose-600 shadow-sm">
@@ -56,7 +61,7 @@ const RedirectLink = () => {
           Link Unavailable or Expired
         </h2>
         <p className="text-slate-600 max-w-md mb-6 text-sm">
-          {error?.message || "This link has reached its self-destruct click limit, passed its expiration timestamp, or was paused by its owner."}
+          {activeError?.message || "This link has reached its self-destruct click limit, passed its expiration timestamp, or was paused by its owner."}
         </p>
         <Link to="/">
           <Button variant="outline" className="gap-2">
