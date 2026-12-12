@@ -74,7 +74,7 @@ public class UrlController {
     public ResponseEntity<Void> deleteUrl(
             @PathVariable("id") Long id,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        urlService.deleteUrl(id, userDetails.getId());
+        urlService.deleteUrl(id, requireUser(userDetails).getId());
         return ResponseEntity.ok().build();
     }
 
