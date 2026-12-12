@@ -121,11 +121,7 @@ public class UrlService {
 
     @Transactional(readOnly = true)
     public UrlResponse getUrlDetails(Long id, Long userId) {
-        Url url = urlRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Short URL not found"));
-        if (!url.getUser().getId().equals(userId)) {
-            throw new ForbiddenException("You do not have permission to view this URL's details");
-        }
+        Url url = findOwnedUrl(id, userId, "You do not have permission to view this URL's details");
         return mapToResponse(url);
     }
 
