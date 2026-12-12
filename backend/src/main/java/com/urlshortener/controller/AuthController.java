@@ -49,6 +49,7 @@ public class AuthController {
     }
 
     @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Register a new user with optional profile picture")
     public ResponseEntity<UserResponse> registerUser(
             @RequestParam("name") String name,
             @RequestParam("email") String email,
