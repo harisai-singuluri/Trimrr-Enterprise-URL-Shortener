@@ -116,7 +116,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String path = request.getRequestURI();
-        Tier tier = resolveTier(path);
+        Tier tier = resolveTier(path != null ? path : "");
         String clientIp = extractClientIp(request);
         String key = tier.name() + ":" + clientIp;
 
