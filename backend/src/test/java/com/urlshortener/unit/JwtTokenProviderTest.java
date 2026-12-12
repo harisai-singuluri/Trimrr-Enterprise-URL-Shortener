@@ -75,4 +75,13 @@ class JwtTokenProviderTest {
         assertTrue(claims.getExpiration().after(claims.getIssuedAt()));
     }
 
+    @Test
+    @DisplayName("Rejects null or non-CustomUserDetails Authentication on token generation")
+    void rejectsInvalidAuthenticationPrincipal() {
+        assertThrows(IllegalArgumentException.class, () -> tokenProvider.generateToken(null));
+
+        Authentication stringPrincipalAuth = new UsernamePasswordAuthenticationToken("plain-user", null, List.of());
+        assertThrows(IllegalArgumentException.class, () -> tokenProvider.generateToken(stringPrincipalAuth));
+    }
+
 }
