@@ -45,13 +45,7 @@ export function CreateLink() {
     createInitialValues(longLink)
   );
 
-  const localTimeZone = useMemo(() => {
-    try {
-      return Intl.DateTimeFormat().resolvedOptions().timeZone || "local time";
-    } catch {
-      return "local time";
-    }
-  }, []);
+  const localTimeZone = useMemo(() => getLocalTimeZone(), []);
 
   useEffect(() => {
     if (longLink) {
