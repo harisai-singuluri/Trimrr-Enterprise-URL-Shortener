@@ -44,7 +44,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 } else {
-                    logger.debug("User with ID {} from token no longer exists in database", userId);
+                    log.debug("User with ID {} from token no longer exists", userId);
                 }
             }
         } catch (Exception ex) {
