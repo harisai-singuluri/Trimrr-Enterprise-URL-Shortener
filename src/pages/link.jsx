@@ -203,7 +203,6 @@ const LinkPage = () => {
             </a>
           </div>
 
-          {/* Timestamps */}
           <div className="flex flex-col gap-1 text-xs text-slate-400 pt-3 border-t border-slate-100">
             <span>Created on {url?.created_at ? new Date(url.created_at).toLocaleString() : "-"}</span>
             {url?.expires_at && (
