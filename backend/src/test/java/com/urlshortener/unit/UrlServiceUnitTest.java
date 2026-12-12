@@ -337,10 +337,12 @@ class UrlServiceUnitTest {
                 .build();
 
         when(urlCacheService.get("sec92")).thenReturn(Optional.of(protectedUrl));
+        when(urlRepository.findByShortUrlOrCustomUrl("sec92")).thenReturn(Optional.of(protectedUrl));
         when(passwordEncoder.matches("wrong", "$2a$encoded")).thenReturn(false);
 
         assertThrows(BadRequestException.class, () -> urlService.verifyPasswordAndResolve("sec92", "wrong"));
         verify(urlRepository, never()).claimBurnerClickAtomic(anyLong());
+        verify(urlCacheService).evict("sec92", null);
 
         when(passwordEncoder.matches("right", "$2a$encoded")).thenReturn(true);
         when(urlRepository.claimBurnerClickAtomic(92L)).thenReturn(1);
@@ -348,6 +350,30 @@ class UrlServiceUnitTest {
         Url unlocked = urlService.verifyPasswordAndResolve("sec92", "right");
         assertEquals(1, unlocked.getClickCount());
         assertFalse(unlocked.getIsActive());
-        verify(urlCacheService).evict("sec92", null);
+        verify(urlCacheService, times(3)).evict("sec92", null);
+    }
+
+    @Test
+    @DisplayName("resolveUrl bypasses and evicts cache whenever maxClicks is configured")
+    void resolveUrlBypassesCacheWhenMaxClicksConfigured() {
+        Url burner = Url.builder()
+                .id(95L)
+                .originalUrl("https://example.com/five-click")
+                .shortUrl("five95")
+                .customUrl("alias95")
+                .maxClicks(5)
+                .clickCount(4)
+                .isActive(true)
+                .build();
+
+        when(urlCacheService.get("alias95")).thenReturn(Optional.of(burner));
+        when(urlRepository.findByShortUrlOrCustomUrl("alias95")).thenReturn(Optional.of(burner));
+
+        Url resolved = urlService.resolveUrl("alias95");
+
+        assertEquals(4, resolved.getClickCount());
+        verify(urlCacheService).evict("five95", "alias95");
+        verify(urlRepository).findByShortUrlOrCustomUrl("alias95");
+        verify(urlCacheService, never()).put(any());
     }
 }
