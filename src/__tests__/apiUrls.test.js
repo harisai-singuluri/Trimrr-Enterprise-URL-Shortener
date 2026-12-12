@@ -190,4 +190,45 @@ describe("apiUrls", () => {
     assert.equal(result[0].max_clicks, 50);
   });
 
+  it("updateUrl includes only defined fields and handles clearExpiresAt/clearMaxClicks", async () => {
+    const requests = [];
+    globalThis.fetch = async (url, options) => {
+      requests.push({ url, method: options.method, body: JSON.parse(options.body) });
+      return new Response(
+        JSON.stringify({
+          id: 21,
+          title: "Updated",
+          originalUrl: "https://example.com",
+          shortUrl: "u21",
+          isActive: true,
+          clickCount: 0,
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      );
+    };
+
+    await updateUrl({
+      id: 21,
+      title: "Updated",
+      clearExpiresAt: true,
+      clearMaxClicks: true,
+      qrForegroundColor: "#111111",
+    });
+
+    assert.equal(requests[0].url, "/api/urls/21");
+    assert.equal(requests[0].method, "PUT");
+    assert.deepEqual(requests[0].body, {
+      title: "Updated",
+      clearExpiresAt: true,
+      clearMaxClicks: true,
+      qrForegroundColor: "#111111",
+    });
+
+    await updateUrl({ id: 21, maxClicks: "", expiresAt: "2030-05-01T12:00:00Z" });
+    assert.deepEqual(requests[1].body, {
+      expiresAt: "2030-05-01T12:00:00Z",
+      maxClicks: null,
+    });
+  });
+
 });
