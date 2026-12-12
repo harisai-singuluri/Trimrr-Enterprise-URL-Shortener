@@ -7,9 +7,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {logout} from "@/db/apiAuth";
+import {resolveAssetUrl} from "@/db/apiClient";
 import useFetch from "@/hooks/use-fetch";
-import {Avatar, AvatarFallback, AvatarImage} from "@radix-ui/react-avatar";
-import {Link2, LinkIcon, LogOut, LayoutDashboard, QrCode, Layers, Home, Sparkles} from "lucide-react";
+import {Link2, LinkIcon, LogOut, LayoutDashboard, QrCode, Layers} from "lucide-react";
+import {useEffect, useState} from "react";
 import {Link, useLocation, useNavigate} from "react-router-dom";
 import {BarLoader} from "react-spinners";
 import {Button} from "./ui/button";
@@ -20,9 +21,18 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const {user, fetchUser} = UrlState();
+  const [avatarError, setAvatarError] = useState(false);
+
+  const rawProfilePic = user?.user_metadata?.profile_pic || user?.profilePic;
+  const avatarSrc = resolveAssetUrl(rawProfilePic);
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [avatarSrc]);
 
   const userInitials = (user?.user_metadata?.name || user?.name || "U")
     .split(" ")
+    .filter(Boolean)
     .map((n) => n[0])
     .join("")
     .toUpperCase()
@@ -80,7 +90,7 @@ const Header = () => {
             }`}
           >
             <Layers className="w-3.5 h-3.5 text-indigo-600" />
-            Features & Docs
+            Features &amp; Docs
           </Link>
           {user && (
             <Link
@@ -99,7 +109,7 @@ const Header = () => {
 
         {/* Right Nav Options */}
         <div className="flex items-center gap-3">
-          <Link to="/qr-studio" className="md:hidden">
+          <Link to="/qr-studio" className="md:hidden" aria-label="QR Studio">
             <Button variant="ghost" size="sm" className="h-9 px-2 text-slate-600">
               <QrCode className="w-4 h-4 text-violet-600" />
             </Button>
@@ -138,10 +148,11 @@ const Header = () => {
               <DropdownMenu>
                 <DropdownMenuTrigger className="outline-none">
                   <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-indigo-100 hover:border-indigo-400 transition cursor-pointer flex items-center justify-center bg-indigo-50 text-indigo-700 font-bold text-xs shadow-xs">
-                    {user?.user_metadata?.profile_pic ? (
+                    {avatarSrc && !avatarError ? (
                       <img
-                        src={user.user_metadata.profile_pic}
+                        src={avatarSrc}
                         alt="Profile"
+                        onError={() => setAvatarError(true)}
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -174,7 +185,7 @@ const Header = () => {
                     className="cursor-pointer text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg py-2 px-2.5 flex items-center gap-2"
                   >
                     <Layers className="h-3.5 w-3.5 text-indigo-600" />
-                    <span>Features & Architecture</span>
+                    <span>Features &amp; Architecture</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="bg-slate-100" />
                   <DropdownMenuItem

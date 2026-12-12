@@ -8,9 +8,36 @@ if (RAW_BASE_URL.startsWith("http") && !RAW_BASE_URL.endsWith("/api")) {
 
 const BASE_URL = RAW_BASE_URL;
 
+const BACKEND_ORIGIN = BASE_URL.startsWith("http")
+  ? BASE_URL.replace(/\/api$/, "")
+  : "";
+
+/**
+ * Resolves relative backend asset paths (e.g. `/uploads/...`) against the configured remote backend origin.
+ */
+export function resolveAssetUrl(path) {
+  if (!path) return null;
+  if (
+    path.startsWith("http://") ||
+    path.startsWith("https://") ||
+    path.startsWith("data:") ||
+    path.startsWith("blob:")
+  ) {
+    return path;
+  }
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return BACKEND_ORIGIN ? `${BACKEND_ORIGIN}${normalizedPath}` : normalizedPath;
+}
+
+const STATUS_FALLBACK_MESSAGES = {
+  401: "Authentication required or invalid credentials.",
+  403: "Access denied. You do not have permission to perform this action.",
+  429: "Too many requests. Please wait a moment and try again.",
+};
+
 export async function apiClient(endpoint, options = {}) {
   const token = localStorage.getItem("token");
-  
+
   const headers = {
     ...options.headers,
   };
@@ -39,14 +66,22 @@ export async function apiClient(endpoint, options = {}) {
       localStorage.removeItem("user");
     }
 
-    let errorMessage = "An error occurred";
+    let errorMessage =
+      STATUS_FALLBACK_MESSAGES[response.status] ||
+      response.statusText ||
+      "An error occurred";
+
     try {
       const errorData = await response.json();
-      errorMessage = errorData.message || errorMessage;
+      if (errorData?.message) {
+        errorMessage = errorData.message;
+      } else if (errorData?.error && !STATUS_FALLBACK_MESSAGES[response.status]) {
+        errorMessage = errorData.error;
+      }
     } catch {
-      // JSON parsing failed, use status text or default
-      errorMessage = response.statusText || errorMessage;
+      // Keep status-aware fallback when response body is not JSON
     }
+
     throw new Error(errorMessage);
   }
 
