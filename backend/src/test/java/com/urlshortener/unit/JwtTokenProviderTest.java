@@ -43,4 +43,14 @@ class JwtTokenProviderTest {
         return new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
     }
 
+    @Test
+    @DisplayName("Rejects blank, null, or <32-byte secrets and non-positive expiration")
+    void validatesConstructorArguments() {
+        assertThrows(IllegalArgumentException.class, () -> new JwtTokenProvider(null, ONE_HOUR_MS));
+        assertThrows(IllegalArgumentException.class, () -> new JwtTokenProvider("   ", ONE_HOUR_MS));
+        assertThrows(IllegalArgumentException.class, () -> new JwtTokenProvider("a".repeat(31), ONE_HOUR_MS));
+        assertThrows(IllegalArgumentException.class, () -> new JwtTokenProvider(VALID_SECRET, 0L));
+        assertThrows(IllegalArgumentException.class, () -> new JwtTokenProvider(VALID_SECRET, -500L));
+    }
+
 }
