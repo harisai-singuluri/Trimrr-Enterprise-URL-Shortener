@@ -108,4 +108,20 @@ class QrCodeServiceTest {
         assertEquals("#FFFFFF", qrCodeService.normalizeHexColor("   ", "#FFFFFF"));
     }
 
+    @Test
+    @DisplayName("Rejects null, blank, and oversized (>2048 chars) QR text")
+    void rejectsBlankAndOversizedText() {
+        assertThrows(BadRequestException.class, () ->
+                qrCodeService.generateQrCodeBase64(null, 300, 300));
+        assertThrows(BadRequestException.class, () ->
+                qrCodeService.generateQrCodeBase64("   ", 300, 300));
+
+        String oversized = "a".repeat(2049);
+        assertThrows(BadRequestException.class, () ->
+                qrCodeService.generateQrCodeBase64(oversized, 300, 300));
+
+        String boundary = "a".repeat(2048);
+        assertDoesNotThrow(() ->
+                qrCodeService.generateQrCodeBase64(boundary, 200, 200));
+    }
 }
