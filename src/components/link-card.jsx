@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import {Copy, Check, Download, LinkIcon, Trash2, Eye, EyeOff, Lock, Flame, ExternalLink, Calendar} from "lucide-react";
 import {Link} from "react-router-dom";
 import {Button} from "./ui/button";
