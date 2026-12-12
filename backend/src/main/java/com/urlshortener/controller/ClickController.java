@@ -67,6 +67,13 @@ public class ClickController {
         return ResponseEntity.ok(clicks);
     }
 
+    private Long requireUserId(CustomUserDetails userDetails) {
+        if (userDetails == null) {
+            throw new InsufficientAuthenticationException("Authentication is required");
+        }
+        return userDetails.getId();
+    }
+
     private String asString(Object value) {
         return value != null ? value.toString() : null;
     }
