@@ -46,7 +46,7 @@ const QrStudioPage = () => {
     setLoading(true);
     setError(null);
     try {
-      const base64 = await previewQr({text, fgColor, bgColor});
+      const base64 = await previewQr({text, fgColor, bgColor, size, ecc});
       if (base64) {
         setQrDataUrl(base64);
       }
