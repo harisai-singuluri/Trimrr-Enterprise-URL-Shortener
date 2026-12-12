@@ -231,4 +231,47 @@ describe("apiUrls", () => {
     });
   });
 
+  it("unlockUrl, previewQr, deleteUrl, and toggleUrlStatus hit expected endpoints", async () => {
+    const calls = [];
+    globalThis.fetch = async (url, options) => {
+      calls.push({ url, method: options.method, body: options.body });
+      if (url.includes("/preview-qr")) {
+        return new Response(JSON.stringify({ qrCode: "data:image/png;base64,PREV" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (options.method === "DELETE") {
+        return new Response(null, { status: 204 });
+      }
+      if (url.includes("/status")) {
+        return new Response(JSON.stringify({ id: 7, isActive: false }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify({ originalUrl: "https://unlocked.example" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    };
+
+    const unlocked = await unlockUrl({ code: "sec", password: "pw" });
+    assert.equal(unlocked.originalUrl, "https://unlocked.example");
+    assert.equal(calls[0].url, "/api/urls/unlock/sec");
+
+    const qr = await previewQr({ text: "https://trimrr.io", fgColor: "#000000", bgColor: "#FFFFFF", size: 256, ecc: "H" });
+    assert.equal(qr, "data:image/png;base64,PREV");
+    assert.match(calls[1].url, /\/api\/urls\/preview-qr\?/);
+    assert.match(calls[1].url, /size=256/);
+    assert.match(calls[1].url, /ecc=H/);
+
+    const deletedId = await deleteUrl(7);
+    assert.equal(deletedId, 7);
+    assert.equal(calls[2].method, "DELETE");
+
+    const toggled = await toggleUrlStatus({ id: 7, isActive: false });
+    assert.equal(calls[3].url, "/api/urls/7/status?isActive=false");
+    assert.equal(toggled.is_active, false);
+  });
 });
