@@ -32,8 +32,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     if (urls?.length) fnClicks();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urls?.length]);
+  }, [urls?.length, fnClicks]);
 
   const filteredUrls = urls?.filter((url) =>
     url.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
