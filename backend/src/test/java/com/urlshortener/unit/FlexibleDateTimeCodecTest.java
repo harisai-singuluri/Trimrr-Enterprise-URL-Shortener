@@ -55,4 +55,12 @@ class FlexibleDateTimeCodecTest {
         assertEquals(LocalDateTime.of(2026, 12, 12, 9, 30, 45), plain);
     }
 
+    @Test
+    @DisplayName("Returns null for JSON null and blank strings")
+    void returnsNullForNullAndBlank() throws Exception {
+        assertNull(objectMapper.readValue("null", LocalDateTime.class));
+        assertNull(objectMapper.readValue("\"\"", LocalDateTime.class));
+        assertNull(objectMapper.readValue("\"   \"", LocalDateTime.class));
+    }
+
 }
