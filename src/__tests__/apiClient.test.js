@@ -113,4 +113,39 @@ describe("apiClient & resolveAssetUrl", () => {
     assert.equal(res, null);
   });
 
+  it("clears localStorage on 401 except for /auth/login and surfaces backend or fallback error messages", async () => {
+    const { apiClient } = await loadApiClientWithEnv({});
+    localStorage.setItem("token", "stale-jwt");
+    localStorage.setItem("user", "{\"id\":1}");
+
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ message: "Bad credentials" }), {
+        status: 401,
+        headers: { "content-type": "application/json" },
+      });
+
+    await assert.rejects(() => apiClient("/auth/login", { method: "POST" }), {
+      message: "Bad credentials",
+    });
+    assert.equal(localStorage.getItem("token"), "stale-jwt");
+
+    globalThis.fetch = async () =>
+      new Response("not-json", { status: 401, statusText: "Unauthorized" });
+
+    await assert.rejects(() => apiClient("/urls"), {
+      message: "Authentication required or invalid credentials.",
+    });
+    assert.equal(localStorage.getItem("token"), null);
+    assert.equal(localStorage.getItem("user"), null);
+
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ error: "Too Many Requests" }), {
+        status: 429,
+        headers: { "content-type": "application/json" },
+      });
+
+    await assert.rejects(() => apiClient("/urls"), {
+      message: "Too many requests. Please wait a moment and try again.",
+    });
+  });
 });
