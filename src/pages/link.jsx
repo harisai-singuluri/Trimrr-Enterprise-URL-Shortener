@@ -70,6 +70,24 @@ const LinkPage = () => {
     }
   }, [error, navigate]);
 
+  const url = localUrl || fetchedUrl;
+
+  const handleToggleStatus = async () => {
+    if (!url) return;
+    const updated = await fnToggle({id: url.id, isActive: !url.is_active});
+    if (updated) {
+      setLocalUrl(updated);
+    }
+  };
+
+  const handleLinkUpdated = (updated) => {
+    if (updated) {
+      setLocalUrl(updated);
+    } else {
+      fn();
+    }
+  };
+
   const downloadImage = () => {
     const imageUrl = url?.qr;
     const fileName = url?.title || "short-url-qr";
