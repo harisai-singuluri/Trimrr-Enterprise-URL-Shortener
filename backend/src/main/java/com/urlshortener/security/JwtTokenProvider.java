@@ -24,7 +24,8 @@ import java.util.UUID;
 @Component
 public class JwtTokenProvider {
 
-    private static final Logger logger = LoggerFactory.getLogger(JwtTokenProvider.class);
+    private static final Logger log = LoggerFactory.getLogger(JwtTokenProvider.class);
+    private static final int MIN_SECRET_BYTES = 32;
 
     private final Key jwtSecretKey;
     private final int jwtExpirationInMs;
