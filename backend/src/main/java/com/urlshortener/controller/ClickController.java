@@ -50,6 +50,7 @@ public class ClickController {
     }
 
     @GetMapping("/url/{urlId}")
+    @Operation(summary = "List click analytics for a single URL")
     public ResponseEntity<List<ClickResponse>> getClicksForUrl(
             @PathVariable("urlId") Long urlId,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
