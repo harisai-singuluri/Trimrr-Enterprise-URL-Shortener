@@ -51,7 +51,7 @@ const Signup = () => {
           : "/dashboard"
       );
     }
-  }, [error, data]);
+  }, [error, data, fetchUser, navigate, longLink]);
 
   const handleSignup = async () => {
     setErrors({});
