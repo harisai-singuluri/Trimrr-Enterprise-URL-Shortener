@@ -107,7 +107,6 @@ public class RedirectController {
     private String parseDevice(String ua) {
         if (ua == null) return "desktop";
         String lower = ua.toLowerCase(Locale.ROOT);
-        if (lower.contains("mobile") || lower.contains("android") || lower.contains("iphone")) return "mobile";
         if (lower.contains("tablet") || lower.contains("ipad")) return "tablet";
         return "desktop";
     }
