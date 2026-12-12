@@ -22,8 +22,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Bounded per-IP fixed-window rate limiter protecting auth/unlock brute-force targets
- * while permitting high-throughput public redirect and QR preview traffic.
+ * Per-IP fixed-window rate limiter protecting auth and link-unlock endpoints
+ * while allowing high-throughput public redirect and QR preview traffic.
  */
 public class RateLimitingFilter extends OncePerRequestFilter {
 
