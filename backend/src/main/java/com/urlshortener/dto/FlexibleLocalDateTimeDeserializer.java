@@ -20,7 +20,15 @@ public class FlexibleLocalDateTimeDeserializer extends JsonDeserializer<LocalDat
 
     @Override
     public LocalDateTime deserialize(JsonParser parser, DeserializationContext context) throws IOException {
-        String raw = parser.getValueAsString();
+        JsonToken token = parser.currentToken();
+        if (token == JsonToken.VALUE_NULL) {
+            return null;
+        }
+        if (token != JsonToken.VALUE_STRING) {
+            return (LocalDateTime) context.handleUnexpectedToken(LocalDateTime.class, parser);
+        }
+
+        String raw = parser.getText();
         if (raw == null || raw.isBlank()) {
             return null;
         }
