@@ -86,6 +86,9 @@ class BackendApplicationTests {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private RateLimitingFilter rateLimitingFilter;
+
     private User testUser;
     private User otherUser;
 
