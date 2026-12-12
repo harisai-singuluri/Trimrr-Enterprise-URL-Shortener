@@ -70,6 +70,7 @@ public class UrlController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a shortened URL")
     public ResponseEntity<Void> deleteUrl(
             @PathVariable("id") Long id,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
