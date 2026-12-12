@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+import java.util.Locale;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -23,4 +25,12 @@ public class UserRegisterRequest {
     @NotBlank(message = "Name is required")
     @Size(min = 2, max = 50, message = "Name must be between 2 and 50 characters")
     private String name;
+
+    public void setEmail(String email) {
+        this.email = email != null ? email.trim().toLowerCase(Locale.ROOT) : null;
+    }
+
+    public void setName(String name) {
+        this.name = name != null ? name.trim() : null;
+    }
 }

@@ -4,6 +4,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
+import java.util.Locale;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -17,4 +19,8 @@ public class UserLoginRequest {
 
     @NotBlank(message = "Password is required")
     private String password;
+
+    public void setEmail(String email) {
+        this.email = email != null ? email.trim().toLowerCase(Locale.ROOT) : null;
+    }
 }

@@ -9,19 +9,26 @@ import com.urlshortener.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class UserService {
+
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".png", ".jpg", ".jpeg", ".webp", ".gif");
+    private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
+            "image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif"
+    );
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -35,22 +42,25 @@ public class UserService {
     }
 
     public UserResponse register(UserRegisterRequest request, MultipartFile profilePicFile) {
-        if (userRepository.existsByEmail(request.getEmail())) {
+        String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
+        String normalizedName = request.getName().trim();
+
+        if (userRepository.existsByEmail(normalizedEmail)) {
             throw new BadRequestException("Email is already registered!");
         }
 
-        String profilePicUrl = null;
+        String profilePicUrl;
         if (profilePicFile != null && !profilePicFile.isEmpty()) {
             profilePicUrl = saveProfilePicture(profilePicFile);
         } else {
-            // Default initial profile pic or null
-            profilePicUrl = "https://api.dicebear.com/7.x/initials/svg?seed=" + request.getName();
+            profilePicUrl = "https://api.dicebear.com/7.x/initials/svg?seed="
+                    + URLEncoder.encode(normalizedName, StandardCharsets.UTF_8);
         }
 
         User user = User.builder()
-                .email(request.getEmail())
+                .email(normalizedEmail)
                 .password(passwordEncoder.encode(request.getPassword()))
-                .name(request.getName())
+                .name(normalizedName)
                 .profilePic(profilePicUrl)
                 .build();
 
@@ -65,25 +75,38 @@ public class UserService {
     }
 
     private String saveProfilePicture(MultipartFile file) {
+        String rawFilename = file.getOriginalFilename();
+        if (rawFilename == null || rawFilename.isBlank() || rawFilename.contains("..")) {
+            throw new BadRequestException("Invalid profile picture filename.");
+        }
+
+        String safeName = Paths.get(rawFilename).getFileName().toString();
+        int dotIndex = safeName.lastIndexOf('.');
+        if (dotIndex < 0) {
+            throw new BadRequestException("Profile picture must have an allowed image extension (.png, .jpg, .jpeg, .webp, .gif).");
+        }
+        String extension = safeName.substring(dotIndex).toLowerCase(Locale.ROOT);
+        if (!ALLOWED_EXTENSIONS.contains(extension)) {
+            throw new BadRequestException("Unsupported image format. Allowed: .png, .jpg, .jpeg, .webp, .gif");
+        }
+
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase(Locale.ROOT))) {
+            throw new BadRequestException("Invalid image content type.");
+        }
+
         try {
-            File dir = new File(uploadDir);
-            if (!dir.exists()) {
-                dir.mkdirs();
-            }
+            Path uploadRoot = Paths.get(uploadDir).toAbsolutePath().normalize();
+            Files.createDirectories(uploadRoot);
 
-            String originalFilename = StringUtils.cleanPath(file.getOriginalFilename());
-            String extension = "";
-            int lastIndex = originalFilename.lastIndexOf('.');
-            if (lastIndex >= 0) {
-                extension = originalFilename.substring(lastIndex);
-            }
-            
             String fileName = "dp-" + UUID.randomUUID() + extension;
-            Path targetPath = Paths.get(uploadDir).resolve(fileName);
-            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+            Path targetPath = uploadRoot.resolve(fileName).normalize();
+            if (!targetPath.startsWith(uploadRoot)) {
+                throw new BadRequestException("Invalid upload path.");
+            }
 
-            // Server base URL context will make it: /uploads/dp-...
-            return "http://localhost:8080/uploads/" + fileName;
+            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+            return "/uploads/" + fileName;
         } catch (IOException ex) {
             throw new RuntimeException("Could not store file. Please try again!", ex);
         }
@@ -95,7 +118,7 @@ public class UserService {
                 .email(user.getEmail())
                 .name(user.getName())
                 .profilePic(user.getProfilePic())
-                .role("authenticated") // matches react auth structure
+                .role("authenticated")
                 .createdAt(user.getCreatedAt())
                 .build();
     }
