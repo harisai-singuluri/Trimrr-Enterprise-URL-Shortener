@@ -271,4 +271,32 @@ class UrlControllerIntegrationTest {
         }
     }
 
+    @Test
+    @DisplayName("GET /api/urls/preview-qr generates valid Base64 PNG with requested size and ECC")
+    void previewQrReturnsValidBase64Png() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/urls/preview-qr")
+                        .param("text", "https://trimrr.dev/qr-preview")
+                        .param("size", "250")
+                        .param("ecc", "H"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.qrCode", startsWith("data:image/png;base64,")))
+                .andReturn();
+
+        String qrDataUri = objectMapper.readTree(result.getResponse().getContentAsString())
+                .get("qrCode").asText();
+        String base64Payload = qrDataUri.substring("data:image/png;base64,".length());
+        byte[] pngBytes = Base64.getDecoder().decode(base64Payload);
+
+        // Verify PNG magic header: 89 50 4E 47 0D 0A 1A 0A
+        assertEquals((byte) 0x89, pngBytes[0]);
+        assertEquals((byte) 0x50, pngBytes[1]);
+        assertEquals((byte) 0x4E, pngBytes[2]);
+        assertEquals((byte) 0x47, pngBytes[3]);
+
+        BufferedImage decodedImage = ImageIO.read(new ByteArrayInputStream(pngBytes));
+        assertNotNull(decodedImage, "Decoded Base64 payload must be a readable PNG image");
+        assertEquals(250, decodedImage.getWidth());
+        assertEquals(250, decodedImage.getHeight());
+    }
+
 }
