@@ -176,4 +176,17 @@ class RateLimitingFilterTest {
         assertNull(optionsRes.getHeader("X-RateLimit-Limit"));
     }
 
+    @Test
+    @DisplayName("Applies distinct limits for PUBLIC_REDIRECT and DEFAULT_API tiers")
+    void appliesPublicRedirectAndDefaultApiLimits() throws ServletException, IOException {
+        MockHttpServletRequest redirectReq = request("GET", "/r/abc123", "198.51.100.3");
+        MockHttpServletResponse redirectRes = new MockHttpServletResponse();
+        filter.doFilter(redirectReq, redirectRes, new MockFilterChain());
+        assertEquals("10000", redirectRes.getHeader("X-RateLimit-Limit"));
+
+        MockHttpServletRequest apiReq = request("GET", "/api/urls", "198.51.100.3");
+        MockHttpServletResponse apiRes = new MockHttpServletResponse();
+        filter.doFilter(apiReq, apiRes, new MockFilterChain());
+        assertEquals("600", apiRes.getHeader("X-RateLimit-Limit"));
+    }
 }
