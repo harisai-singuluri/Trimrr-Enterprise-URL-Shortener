@@ -95,4 +95,14 @@ class SecurityAndAuthorizationIntegrationTest {
         }
     }
 
+    @Test
+    @DisplayName("GET /h2-console/ is blocked with 401 JSON when spring.h2.console.enabled is false")
+    void h2ConsoleIsBlockedInDefaultTestProfile() throws Exception {
+        assertUnauthorizedJson(get("/h2-console/")
+                .header("X-Forwarded-For", clientIp));
+
+        assertUnauthorizedJson(get("/h2-console/login.do")
+                .header("X-Forwarded-For", clientIp));
+    }
+
 }
