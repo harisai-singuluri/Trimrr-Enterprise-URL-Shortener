@@ -131,4 +131,30 @@ class ClickServiceUnitTest {
                 clickService.recordClick(404L, "City", "Country", "mobile", "Safari", "iOS", "https://ref.example"));
     }
 
+    @Test
+    @DisplayName("getClicksForUrl enforces ownership and maps results for owner")
+    void getClicksForUrlEnforcesOwnership() {
+        Url owned = Url.builder().id(30L).user(owner).build();
+        when(urlRepository.findById(30L)).thenReturn(Optional.of(owned));
+
+        assertThrows(ForbiddenException.class, () -> clickService.getClicksForUrl(30L, otherUser.getId()));
+
+        Click click = Click.builder()
+                .id(1L)
+                .url(owned)
+                .city("London")
+                .country("UK")
+                .device("mobile")
+                .browser("Safari")
+                .os("iOS")
+                .referrer("Direct")
+                .build();
+        when(clickRepository.findAllByUrlIdOrderByCreatedAtDesc(30L)).thenReturn(List.of(click));
+
+        List<ClickResponse> responses = clickService.getClicksForUrl(30L, owner.getId());
+        assertEquals(1, responses.size());
+        assertEquals(30L, responses.get(0).getUrlId());
+        assertEquals("London", responses.get(0).getCity());
+    }
+
 }
