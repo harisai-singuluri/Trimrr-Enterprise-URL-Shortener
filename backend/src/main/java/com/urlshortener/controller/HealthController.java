@@ -17,6 +17,15 @@ import java.util.Map;
 @Tag(name = "Health", description = "Service liveness and database readiness checks")
 public class HealthController {
 
+    private static final Logger log = LoggerFactory.getLogger(HealthController.class);
+    private static final String SERVICE_NAME = "URL Shortener API";
+
+    private final DataSource dataSource;
+
+    public HealthController(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
     @GetMapping({"/", "/health", "/api/health"})
     public ResponseEntity<Map<String, Object>> healthCheck() {
         return ResponseEntity.ok(Map.of(
