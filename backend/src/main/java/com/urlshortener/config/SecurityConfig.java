@@ -44,6 +44,9 @@ public class SecurityConfig {
     private final JwtAccessDeniedHandler accessDeniedHandler;
     private final JwtTokenProvider tokenProvider;
     private final ObjectMapper objectMapper;
+    private final boolean h2ConsoleEnabled;
+    private final String corsAllowedOrigins;
+    private final String frontendUrl;
 
     public SecurityConfig(UserDetailsServiceImpl userDetailsService,
                           JwtAuthenticationEntryPoint unauthorizedHandler,
