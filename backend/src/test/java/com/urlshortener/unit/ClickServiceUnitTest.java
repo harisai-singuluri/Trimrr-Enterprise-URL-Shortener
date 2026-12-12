@@ -93,4 +93,34 @@ class ClickServiceUnitTest {
         verify(clickRepository, never()).save(any());
     }
 
+    @Test
+    @DisplayName("recordClick increments atomically and saves Click row with fallback defaults")
+    void recordClickIncrementsAndSavesClickRow() {
+        Url burner = Url.builder()
+                .id(20L)
+                .shortUrl("ok20")
+                .customUrl("ok-twenty")
+                .isActive(true)
+                .maxClicks(5)
+                .build();
+
+        when(urlRepository.findById(20L)).thenReturn(Optional.of(burner));
+        when(urlRepository.claimBurnerClickAtomic(20L)).thenReturn(1);
+        when(urlRepository.getReferenceById(20L)).thenReturn(burner);
+
+        clickService.recordClick(20L, "  ", null, "", "Firefox", null, "  ");
+
+        verify(urlCacheService).evict("ok20", "ok-twenty");
+        ArgumentCaptor<Click> clickCaptor = ArgumentCaptor.forClass(Click.class);
+        verify(clickRepository).save(clickCaptor.capture());
+
+        Click saved = clickCaptor.getValue();
+        assertEquals("Unknown", saved.getCity());
+        assertEquals("Unknown", saved.getCountry());
+        assertEquals("desktop", saved.getDevice());
+        assertEquals("Firefox", saved.getBrowser());
+        assertEquals("Unknown", saved.getOs());
+        assertEquals("Direct", saved.getReferrer());
+    }
+
 }
