@@ -141,4 +141,13 @@ describe("apiAuth", () => {
     assert.equal(localStorage.getItem("user"), null);
   });
 
+  it("logout clears token and user from localStorage", async () => {
+    localStorage.setItem("token", "t");
+    localStorage.setItem("user", "u");
+
+    await logout();
+
+    assert.equal(localStorage.getItem("token"), null);
+    assert.equal(localStorage.getItem("user"), null);
+  });
 });
