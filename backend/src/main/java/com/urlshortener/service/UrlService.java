@@ -198,8 +198,17 @@ public class UrlService {
     public Url resolveUrl(String code) {
         Optional<Url> cached = urlCacheService.get(code);
         boolean fromCache = cached.isPresent();
-        Url url = cached.orElseGet(() -> urlRepository.findByShortUrlOrCustomUrl(code)
-                .orElseThrow(() -> new ResourceNotFoundException("Short URL not found")));
+        Url url;
+        if (fromCache && cached.get().getMaxClicks() == null) {
+            url = cached.get();
+        } else {
+            if (fromCache) {
+                urlCacheService.evict(cached.get().getShortUrl(), cached.get().getCustomUrl());
+                fromCache = false;
+            }
+            url = urlRepository.findByShortUrlOrCustomUrl(code)
+                    .orElseThrow(() -> new ResourceNotFoundException("Short URL not found"));
+        }
 
         if (!Boolean.TRUE.equals(url.getIsActive())) {
             urlCacheService.evict(url.getShortUrl(), url.getCustomUrl());
@@ -218,7 +227,7 @@ public class UrlService {
             throw new BadRequestException("This burner link reached its maximum click limit and has self-destructed.");
         }
 
-        if (!fromCache) {
+        if (!fromCache && url.getMaxClicks() == null) {
             urlCacheService.put(url);
         }
         return url;
