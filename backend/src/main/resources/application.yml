@@ -46,8 +46,8 @@ spring:
 app:
   jwt:
     secret: ${JWT_SECRET:9a4f2c8d3b7a1e5f8g0h2i4j6k8l0m2n4o6p8q0r2s4t6u8v0w2x4y6z8A0B2C4D}
-    expiration-ms: ${JWT_EXPIRATION_MS:86400000} # 1 day in milliseconds
-    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000} # 7 days in milliseconds
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
   upload:
     dir: uploads
   frontend-url: ${FRONTEND_URL:https://trimrr-urlshortner.vercel.app}
