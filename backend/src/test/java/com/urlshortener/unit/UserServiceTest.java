@@ -139,4 +139,28 @@ class UserServiceTest {
         assertArrayEquals(payload, Files.readAllBytes(storedPath));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "vector.svg, image/svg+xml",
+            "xss.html, text/html",
+            "script.js, application/javascript",
+            "noextension, image/png",
+            "../escape.png, image/png",
+            "sub/../../escape.png, image/png"
+    })
+    @DisplayName("Rejects disallowed extensions (.svg, .html, etc.) and path traversal filenames")
+    void rejectsDisallowedExtensionsAndPathTraversal(String filename, String contentType) {
+        UserRegisterRequest request = UserRegisterRequest.builder()
+                .email("attacker@trimrr.io")
+                .name("Attacker")
+                .password("secret123")
+                .build();
+
+        MockMultipartFile file = new MockMultipartFile("profilePic", filename, contentType, "payload".getBytes(StandardCharsets.UTF_8));
+        when(userRepository.existsByEmail("attacker@trimrr.io")).thenReturn(false);
+
+        assertThrows(BadRequestException.class, () -> userService.register(request, file));
+        verify(userRepository, never()).save(any());
+    }
+
 }
