@@ -35,4 +35,19 @@ class QrCodeServiceTest {
         return image;
     }
 
+    @Test
+    @DisplayName("Generates valid PNG with default colors and custom 6-char hex colors")
+    void generatesQrWithDefaultAndCustomHexColors() throws IOException {
+        String defaultQr = qrCodeService.generateQrCodeBase64("https://trimrr.io/abc", 300, 300);
+        BufferedImage defaultImg = decodePng(defaultQr);
+        assertEquals(300, defaultImg.getWidth());
+        assertEquals(300, defaultImg.getHeight());
+
+        String customQr = qrCodeService.generateQrCodeBase64("https://trimrr.io/abc", 280, 280, "#4F46E5", "#F8FAFC");
+        BufferedImage customImg = decodePng(customQr);
+        assertEquals(280, customImg.getWidth());
+        assertEquals(280, customImg.getHeight());
+        assertNotEquals(defaultQr, customQr);
+    }
+
 }
