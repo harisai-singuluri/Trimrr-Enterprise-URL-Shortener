@@ -22,27 +22,38 @@ export default defineConfig({
         target: "http://localhost:8080",
         changeOrigin: true,
       },
+      "/uploads": {
+        target: "http://localhost:8080",
+        changeOrigin: true,
+      },
     },
   },
   build: {
-    chunkSizeWarningLimit: 1500,
+    chunkSizeWarningLimit: 500,
     rollupOptions: {
       output: {
         manualChunks: {
           "react-vendor": ["react", "react-dom", "react-router-dom"],
           "charts-vendor": ["recharts"],
+          "radix-vendor": [
+            "@radix-ui/react-accordion",
+            "@radix-ui/react-avatar",
+            "@radix-ui/react-dialog",
+            "@radix-ui/react-dropdown-menu",
+            "@radix-ui/react-navigation-menu",
+            "@radix-ui/react-slot",
+            "@radix-ui/react-tabs",
+          ],
           "ui-vendor": [
             "lucide-react",
             "clsx",
             "tailwind-merge",
             "class-variance-authority",
-            "yup"
+            "yup",
+            "react-spinners",
           ],
         },
       },
     },
-  },
-  rules: {
-    "react/prop-types": 0,
   },
 });
