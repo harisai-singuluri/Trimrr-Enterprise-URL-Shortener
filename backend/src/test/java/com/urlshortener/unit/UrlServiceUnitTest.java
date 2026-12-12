@@ -233,4 +233,31 @@ class UrlServiceUnitTest {
         verify(urlCacheService, times(2)).evict("sel070", null);
     }
 
+    @Test
+    @DisplayName("updateUrl reactivates exhausted burner link when maxClicks is raised above clickCount")
+    void updateUrlReactivatesOnRaisedMaxClicks() {
+        Url exhausted = Url.builder()
+                .id(71L)
+                .title("Burner")
+                .originalUrl("https://example.com/burner")
+                .shortUrl("brn071")
+                .qrCode("data:image/png;base64,QR")
+                .qrForegroundColor("#0F172A")
+                .qrBackgroundColor("#FFFFFF")
+                .maxClicks(5)
+                .clickCount(5)
+                .isActive(false)
+                .user(owner)
+                .build();
+
+        when(urlRepository.findById(71L)).thenReturn(Optional.of(exhausted));
+        when(urlRepository.save(any(Url.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UrlResponse response = urlService.updateUrl(71L, UrlUpdateRequest.builder().maxClicks(10).build(), owner.getId());
+
+        assertTrue(response.getIsActive());
+        assertEquals(10, response.getMaxClicks());
+        assertFalse(response.getIsExpired());
+    }
+
 }
