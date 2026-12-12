@@ -26,6 +26,7 @@ public class ClickController {
     }
 
     @PostMapping
+    @Operation(summary = "Record a click event for a shortened URL")
     public ResponseEntity<Void> recordClick(@RequestBody Map<String, Object> payload) {
         if (payload == null || payload.get("urlId") == null) {
             throw new BadRequestException("urlId is required");
