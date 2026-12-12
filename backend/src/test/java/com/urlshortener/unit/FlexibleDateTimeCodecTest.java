@@ -63,4 +63,17 @@ class FlexibleDateTimeCodecTest {
         assertNull(objectMapper.readValue("\"   \"", LocalDateTime.class));
     }
 
+    @Test
+    @DisplayName("Rejects malformed strings and non-string JSON tokens")
+    void rejectsInvalidStringsAndTokens() {
+        assertThrows(MismatchedInputException.class, () ->
+                objectMapper.readValue("\"not-a-timestamp\"", LocalDateTime.class));
+        assertThrows(MismatchedInputException.class, () ->
+                objectMapper.readValue("1734000000", LocalDateTime.class));
+        assertThrows(MismatchedInputException.class, () ->
+                objectMapper.readValue("true", LocalDateTime.class));
+        assertThrows(MismatchedInputException.class, () ->
+                objectMapper.readValue("{}", LocalDateTime.class));
+    }
+
 }
