@@ -86,7 +86,7 @@ public class JwtTokenProvider {
         } catch (ExpiredJwtException ex) {
             log.debug("Expired JWT token");
         } catch (UnsupportedJwtException ex) {
-            logger.error("Unsupported JWT token");
+            log.warn("Unsupported JWT token");
         } catch (IllegalArgumentException ex) {
             logger.error("JWT claims string is empty.");
         }
