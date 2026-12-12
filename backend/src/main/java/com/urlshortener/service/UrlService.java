@@ -381,10 +381,6 @@ public class UrlService {
 
         String qrCode = url.getQrCode();
         if (qrCode == null || qrCode.isBlank()) {
-            String code = (url.getCustomUrl() != null && !url.getCustomUrl().isBlank())
-                    ? url.getCustomUrl()
-                    : url.getShortUrl();
-            String liveTarget = getBaseFrontendUrl() + "/" + code;
             try {
                 qrCode = qrCodeService.generateQrCodeBase64(
                         liveTarget, 300, 300,
