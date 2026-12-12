@@ -312,4 +312,55 @@ class RedirectAndAnalyticsIntegrationTest {
         assertEquals(2, clickRepository.findAllByUrlIdOrderByCreatedAtDesc(urlId).size());
     }
 
+    @Test
+    @DisplayName("GET /api/clicks/url/{urlId} and /api/clicks/urls?ids=... return owner data and enforce 403 across users")
+    void clickAnalyticsEndpointsEnforceCrossUser403() throws Exception {
+        AuthSession owner = registerAndLogin("clicks-owner");
+        AuthSession attacker = registerAndLogin("clicks-attacker");
+
+        JsonNode link = createUrl(owner.jwt(), "Analytics Owned Link", "https://example.com/stats", null, null);
+        long urlId = link.get("id").asLong();
+
+        mockMvc.perform(post("/api/clicks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "urlId": %d,
+                                  "city": "London",
+                                  "country": "UK",
+                                  "device": "desktop",
+                                  "browser": "Firefox",
+                                  "os": "Linux"
+                                }
+                                """.formatted(urlId)))
+                .andExpect(status().isOk());
+
+        // Owner can fetch single and batch click analytics
+        mockMvc.perform(get("/api/clicks/url/" + urlId)
+                        .header("Authorization", "Bearer " + owner.jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].urlId").value(urlId))
+                .andExpect(jsonPath("$[0].city").value("London"));
+
+        mockMvc.perform(get("/api/clicks/urls")
+                        .param("ids", String.valueOf(urlId))
+                        .header("Authorization", "Bearer " + owner.jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].urlId").value(urlId));
+
+        // Attacker gets HTTP 403 Forbidden
+        mockMvc.perform(get("/api/clicks/url/" + urlId)
+                        .header("Authorization", "Bearer " + attacker.jwt()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+
+        mockMvc.perform(get("/api/clicks/urls")
+                        .param("ids", String.valueOf(urlId))
+                        .header("Authorization", "Bearer " + attacker.jwt()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+    }
+
 }
