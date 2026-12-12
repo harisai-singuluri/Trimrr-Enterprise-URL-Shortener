@@ -151,4 +151,29 @@ class RateLimitingFilterTest {
         assertEquals("25", directRes.getHeader("X-RateLimit-Remaining"));
     }
 
+    @Test
+    @DisplayName("Bypasses OPTIONS preflight, health endpoints, uploads, and docs")
+    void bypassesOptionsAndHealthEndpoints() throws ServletException, IOException {
+        String[] bypassedUris = {"/", "/health", "/api/health", "/api/health/ready", "/uploads/dp-1.png", "/swagger-ui/index.html"};
+        for (String uri : bypassedUris) {
+            MockHttpServletRequest req = request("GET", uri, "198.51.100.2");
+            MockHttpServletResponse res = new MockHttpServletResponse();
+            FilterChain chain = mock(FilterChain.class);
+
+            filter.doFilter(req, res, chain);
+
+            verify(chain, times(1)).doFilter(req, res);
+            assertNull(res.getHeader("X-RateLimit-Limit"), "Bypassed URI should not get rate limit headers: " + uri);
+        }
+
+        MockHttpServletRequest optionsReq = request("OPTIONS", "/api/auth/login", "198.51.100.2");
+        MockHttpServletResponse optionsRes = new MockHttpServletResponse();
+        FilterChain optionsChain = mock(FilterChain.class);
+
+        filter.doFilter(optionsReq, optionsRes, optionsChain);
+
+        verify(optionsChain, times(1)).doFilter(optionsReq, optionsRes);
+        assertNull(optionsRes.getHeader("X-RateLimit-Limit"));
+    }
+
 }
