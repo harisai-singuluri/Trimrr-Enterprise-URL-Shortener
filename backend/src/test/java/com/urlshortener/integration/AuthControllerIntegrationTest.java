@@ -92,4 +92,56 @@ class AuthControllerIntegrationTest {
                 .andExpect(jsonPath("$.profilePic", startsWith("https://api.dicebear.com/")));
     }
 
+    @Test
+    @DisplayName("POST /api/auth/register (Multipart) accepts .png avatar and rejects .svg upload")
+    void registerViaMultipartUploadsPngAndRejectsSvg() throws Exception {
+        String unique = UUID.randomUUID().toString().substring(0, 8);
+        byte[] pngBytes = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+        MockMultipartFile pngFile = new MockMultipartFile(
+                "profilePic",
+                "avatar.png",
+                "image/png",
+                pngBytes
+        );
+
+        MvcResult result = mockMvc.perform(multipart("/api/auth/register")
+                        .file(pngFile)
+                        .param("name", "Multipart User")
+                        .param("email", "mp-png-" + unique + "@example.com")
+                        .param("password", "StrongPassword123"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("mp-png-" + unique + "@example.com"))
+                .andExpect(jsonPath("$.profilePic", matchesPattern("^/uploads/dp-[a-f0-9-]+\\.png$")))
+                .andReturn();
+
+        String profilePicPath = objectMapper.readTree(result.getResponse().getContentAsString())
+                .get("profilePic").asText();
+        String fileName = profilePicPath.substring("/uploads/".length());
+        Path storedFile = Paths.get(uploadDir).toAbsolutePath().normalize().resolve(fileName);
+        uploadedFilesToCleanup.add(storedFile);
+        assertTrue(Files.exists(storedFile), "Uploaded PNG should be saved under configured upload directory");
+
+        // Verify uploaded avatar is served publicly
+        mockMvc.perform(get(profilePicPath))
+                .andExpect(status().isOk());
+
+        // Reject .svg upload with HTTP 400
+        MockMultipartFile svgFile = new MockMultipartFile(
+                "profilePic",
+                "malicious.svg",
+                "image/svg+xml",
+                "<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>"
+                        .getBytes(StandardCharsets.UTF_8)
+        );
+
+        mockMvc.perform(multipart("/api/auth/register")
+                        .file(svgFile)
+                        .param("name", "SVG Attacker")
+                        .param("email", "mp-svg-" + unique + "@example.com")
+                        .param("password", "StrongPassword123"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message", containsString("Unsupported image format")));
+    }
+
 }
