@@ -123,4 +123,12 @@ class ClickServiceUnitTest {
         assertEquals("Direct", saved.getReferrer());
     }
 
+    @Test
+    @DisplayName("recordClick throws ResourceNotFoundException when URL does not exist")
+    void recordClickThrowsWhenUrlMissing() {
+        when(urlRepository.findById(404L)).thenReturn(Optional.empty());
+        assertThrows(ResourceNotFoundException.class, () ->
+                clickService.recordClick(404L, "City", "Country", "mobile", "Safari", "iOS", "https://ref.example"));
+    }
+
 }
