@@ -86,8 +86,6 @@ public class RedirectController {
         if (ua == null) return "Unknown";
         String lower = ua.toLowerCase(Locale.ROOT);
         if (lower.contains("windows")) return "Windows";
-        if (lower.contains("macintosh") || lower.contains("mac os")) return "macOS";
-        if (lower.contains("android")) return "Android";
         if (lower.contains("iphone") || lower.contains("ipad") || lower.contains("ipod")) return "iOS";
         if (lower.contains("linux")) return "Linux";
         return "Unknown";
