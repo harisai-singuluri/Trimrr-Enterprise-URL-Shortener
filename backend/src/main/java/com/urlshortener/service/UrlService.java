@@ -269,11 +269,7 @@ public class UrlService {
 
     @Transactional
     public UrlResponse toggleUrlStatus(Long id, Boolean isActive, Long userId) {
-        Url url = urlRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Short URL not found"));
-        if (!url.getUser().getId().equals(userId)) {
-            throw new ForbiddenException("You do not have permission to modify this URL");
-        }
+        Url url = findOwnedUrl(id, userId, "You do not have permission to modify this URL");
         url.setIsActive(Boolean.TRUE.equals(isActive));
         Url savedUrl = urlRepository.save(url);
         urlCacheService.evict(savedUrl.getShortUrl(), savedUrl.getCustomUrl());
