@@ -263,4 +263,53 @@ class RedirectAndAnalyticsIntegrationTest {
                 .andExpect(header().string("Location", startsWith(normalizedFrontendUrl + "/?error=")));
     }
 
+    @Test
+    @DisplayName("POST /api/clicks increments clickCount and enforces burner maxClicks")
+    void postClicksIncrementsCountAndEnforcesBurnerMaxClicks() throws Exception {
+        AuthSession owner = registerAndLogin("burner-clicks");
+        JsonNode burnerLink = createUrl(owner.jwt(), "Two-Use Burner", "https://example.com/burner", null, 2);
+        long urlId = burnerLink.get("id").asLong();
+
+        String clickPayload = """
+                {
+                  "urlId": %d,
+                  "city": "San Francisco",
+                  "country": "United States",
+                  "device": "desktop",
+                  "browser": "Chrome",
+                  "os": "macOS",
+                  "referrer": "https://trimrr.dev"
+                }
+                """.formatted(urlId);
+
+        // 1st click succeeds
+        mockMvc.perform(post("/api/clicks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(clickPayload))
+                .andExpect(status().isOk());
+
+        Url afterFirst = urlRepository.findById(urlId).orElseThrow();
+        assertEquals(1, afterFirst.getClickCount());
+        assertTrue(afterFirst.getIsActive());
+
+        // 2nd click succeeds and exhausts burner limit
+        mockMvc.perform(post("/api/clicks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(clickPayload))
+                .andExpect(status().isOk());
+
+        Url afterSecond = urlRepository.findById(urlId).orElseThrow();
+        assertEquals(2, afterSecond.getClickCount());
+        assertFalse(afterSecond.getIsActive());
+
+        // 3rd click rejected with HTTP 400
+        mockMvc.perform(post("/api/clicks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(clickPayload))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        assertEquals(2, clickRepository.findAllByUrlIdOrderByCreatedAtDesc(urlId).size());
+    }
+
 }
