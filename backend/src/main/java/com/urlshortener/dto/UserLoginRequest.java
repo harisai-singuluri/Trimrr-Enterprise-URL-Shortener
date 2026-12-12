@@ -20,6 +20,7 @@ public class UserLoginRequest {
     private String email;
 
     @NotBlank(message = "Password is required")
+    @Size(max = 200, message = "Password must not exceed 200 characters")
     private String password;
 
     public void setEmail(String email) {
