@@ -38,7 +38,7 @@ public class UrlController {
     public ResponseEntity<UrlResponse> createUrl(
             @Valid @RequestBody UrlRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        UrlResponse response = urlService.createUrl(request, userDetails.getUser());
+        UrlResponse response = urlService.createUrl(request, requireUser(userDetails).getUser());
         return ResponseEntity.ok(response);
     }
 
