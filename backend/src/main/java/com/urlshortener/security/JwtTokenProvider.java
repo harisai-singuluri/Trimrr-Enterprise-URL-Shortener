@@ -79,8 +79,8 @@ public class JwtTokenProvider {
         try {
             jwtParser.parseClaimsJws(authToken);
             return true;
-        } catch (SignatureException ex) {
-            logger.error("Invalid JWT signature");
+        } catch (SecurityException ex) {
+            log.warn("Invalid JWT signature");
         } catch (MalformedJwtException ex) {
             logger.error("Invalid JWT token");
         } catch (ExpiredJwtException ex) {
