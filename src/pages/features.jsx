@@ -211,7 +211,7 @@ const FeaturesPage = () => {
             </Button>
           </Link>
           <Link to="/qr-studio">
-            <Button variant="outline" className="h-11 px-6 border-white/30 text-white hover:bg-white/10 font-semibold rounded-xl">
+            <Button variant="outline" className="h-11 px-6 border-white/30 bg-transparent text-white hover:bg-white/10 font-semibold rounded-xl">
               Open QR Studio
             </Button>
           </Link>
