@@ -140,4 +140,54 @@ describe("apiUrls", () => {
     });
   });
 
+  it("createUrl sends normalized payload and returns single-element mapped array", async () => {
+    let sentBody;
+    globalThis.fetch = async (_url, options) => {
+      sentBody = JSON.parse(options.body);
+      return new Response(
+        JSON.stringify({
+          id: 15,
+          title: "Launch",
+          originalUrl: "https://trimrr.io",
+          shortUrl: "lnch15",
+          customUrl: null,
+          qrCode: "data:image/png;base64,X",
+          qrForegroundColor: "#0F172A",
+          qrBackgroundColor: "#FFFFFF",
+          expiresAt: null,
+          isActive: true,
+          clickCount: 0,
+          maxClicks: 50,
+          hasPassword: false,
+          isExpired: false,
+          createdAt: "2026-12-12T10:00:00Z",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      );
+    };
+
+    const result = await createUrl({
+      title: "Launch",
+      longUrl: "https://trimrr.io",
+      customUrl: "",
+      expiresAt: "",
+      password: "",
+      maxClicks: "50",
+    });
+
+    assert.deepEqual(sentBody, {
+      title: "Launch",
+      originalUrl: "https://trimrr.io",
+      customUrl: null,
+      expiresAt: null,
+      password: null,
+      maxClicks: 50,
+      qrForegroundColor: "#0F172A",
+      qrBackgroundColor: "#FFFFFF",
+    });
+    assert.equal(result.length, 1);
+    assert.equal(result[0].short_url, "lnch15");
+    assert.equal(result[0].max_clicks, 50);
+  });
+
 });
