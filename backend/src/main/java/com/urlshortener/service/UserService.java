@@ -73,7 +73,7 @@ public class UserService {
             profilePicUrl = saveProfilePicture(profilePicFile);
         } else {
             profilePicUrl = "https://api.dicebear.com/7.x/initials/svg?seed="
-                    + URLEncoder.encode(normalizedName, StandardCharsets.UTF_8);
+                    + URLEncoder.encode(rawName, StandardCharsets.UTF_8);
         }
 
         User user = User.builder()
