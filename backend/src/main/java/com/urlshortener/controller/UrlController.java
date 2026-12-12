@@ -88,7 +88,6 @@ public class UrlController {
         return ResponseEntity.ok(response);
     }
 
-    // Public endpoint for resolving a short URL code (metadata check)
     @GetMapping("/resolve/{code}")
     public ResponseEntity<UrlResponse> resolveUrl(@PathVariable("code") String code) {
         Url url = urlService.resolveUrl(code);
