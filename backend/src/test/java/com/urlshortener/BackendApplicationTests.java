@@ -111,6 +111,11 @@ class BackendApplicationTests {
                         .build()));
     }
 
+    @AfterEach
+    void tearDown() {
+        rateLimitingFilter.reset();
+    }
+
     private String loginAndGetJwt(String email, String password) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
