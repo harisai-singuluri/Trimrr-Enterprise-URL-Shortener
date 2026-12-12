@@ -63,7 +63,7 @@ public class ClickController {
     public ResponseEntity<List<ClickResponse>> getClicksForUrls(
             @RequestParam("ids") List<Long> urlIds,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        List<ClickResponse> clicks = clickService.getClicksForUrls(urlIds, userDetails.getId());
+        List<ClickResponse> clicks = clickService.getClicksForUrls(urlIds, requireUserId(userDetails));
         return ResponseEntity.ok(clicks);
     }
 
