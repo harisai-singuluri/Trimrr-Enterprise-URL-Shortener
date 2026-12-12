@@ -191,7 +191,12 @@ const LinkCard = ({url: initialUrl, fetchUrls}) => {
         <Button
           variant="outline"
           size="sm"
-          onClick={() => fnDelete().then(() => fetchUrls())}
+          onClick={async () => {
+            const res = await fnDelete();
+            if (res !== null && fetchUrls) {
+              fetchUrls();
+            }
+          }}
           disabled={loadingDelete}
           className="h-9 px-3 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700 border-slate-200 hover:border-rose-200 transition"
         >
