@@ -214,4 +214,16 @@ class RedirectAndAnalyticsIntegrationTest {
         assertEquals(1, urlRepository.findById(androidId).orElseThrow().getClickCount());
     }
 
+    @Test
+    @DisplayName("GET /r/{code} redirects password-protected links to frontendUrl/unlock/{code}")
+    void redirectPasswordProtectedLinkGoesToUnlockPage() throws Exception {
+        AuthSession owner = registerAndLogin("pw-redirect");
+        JsonNode protectedLink = createUrl(owner.jwt(), "Vault Link", "https://example.com/vault", "Secret123", null);
+        String code = protectedLink.get("shortUrl").asText();
+
+        mockMvc.perform(get("/r/" + code))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", normalizedFrontendUrl + "/unlock/" + code));
+    }
+
 }
