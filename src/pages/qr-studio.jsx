@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useState} from "react";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
-import {Download, Copy, Check, Palette, RefreshCw} from "lucide-react";
+import {Download, Copy, Check, Palette, RefreshCw, SlidersHorizontal} from "lucide-react";
 import {previewQr} from "@/db/apiUrls";
 
 const QR_PALETTES = [
@@ -11,6 +11,19 @@ const QR_PALETTES = [
   {name: "Cyber Black", fg: "#0F172A", bg: "#FFFFFF"},
   {name: "Rose Pink", fg: "#E11D48", bg: "#FFF1F2"},
   {name: "Ocean Blue", fg: "#0284C7", bg: "#F0F9FF"},
+];
+
+const QR_SIZES = [
+  {label: "250px", value: 250},
+  {label: "350px", value: 350},
+  {label: "500px", value: 500},
+];
+
+const ECC_LEVELS = [
+  {label: "L - 7%", value: "L"},
+  {label: "M - 15%", value: "M"},
+  {label: "Q - 25%", value: "Q"},
+  {label: "H - 30%", value: "H"},
 ];
 
 const QrStudioPage = () => {
