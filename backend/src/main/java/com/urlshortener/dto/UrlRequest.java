@@ -40,5 +40,6 @@ public class UrlRequest {
     @Size(max = 10, message = "QR foreground color must not exceed 10 characters")
     private String qrForegroundColor;
 
+    @Size(max = 10, message = "QR background color must not exceed 10 characters")
     private String qrBackgroundColor;
 }
