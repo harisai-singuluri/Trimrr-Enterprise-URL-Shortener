@@ -93,9 +93,8 @@ public class GlobalExceptionHandler {
 
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getBindingResult().getAllErrors().forEach(error -> {
-            String fieldName = ((FieldError) error).getField();
-            String errorMessage = error.getDefaultMessage();
-            errors.put(fieldName, errorMessage);
+            String key = error instanceof FieldError fieldError ? fieldError.getField() : error.getObjectName();
+            errors.put(key, error.getDefaultMessage());
         });
         body.put("message", "Input validation failed");
         body.put("errors", errors);
