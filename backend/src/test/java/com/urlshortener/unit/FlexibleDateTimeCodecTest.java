@@ -48,4 +48,11 @@ class FlexibleDateTimeCodecTest {
         assertEquals(LocalDateTime.of(2026, 12, 13, 2, 0, 0), fromEdtAcrossMidnight);
     }
 
+    @Test
+    @DisplayName("Deserializes plain ISO local date-time strings without offset")
+    void deserializesPlainLocalDateTime() throws Exception {
+        LocalDateTime plain = objectMapper.readValue("\"2026-12-12T09:30:45\"", LocalDateTime.class);
+        assertEquals(LocalDateTime.of(2026, 12, 12, 9, 30, 45), plain);
+    }
+
 }
