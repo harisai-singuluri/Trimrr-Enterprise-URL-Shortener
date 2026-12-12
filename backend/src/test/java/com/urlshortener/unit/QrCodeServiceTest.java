@@ -74,4 +74,13 @@ class QrCodeServiceTest {
         assertEquals(1024, tooLarge.getHeight());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"L", "M", "Q", "H", "l", "q", "  h  ", ""})
+    @DisplayName("Accepts valid ECC levels (L, M, Q, H) case-insensitively and blank default")
+    void acceptsValidEccLevels(String ecc) throws IOException {
+        String qr = qrCodeService.generateQrCodeBase64("https://trimrr.io/ecc", 200, 200, "#0F172A", "#FFFFFF", ecc);
+        BufferedImage img = decodePng(qr);
+        assertEquals(200, img.getWidth());
+    }
+
 }
