@@ -44,8 +44,25 @@ public class UserService {
     }
 
     public UserResponse register(UserRegisterRequest request, MultipartFile profilePicFile) {
-        String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
-        String normalizedName = request.getName().trim();
+        if (request == null) {
+            throw new BadRequestException("Registration payload is required.");
+        }
+        String rawName = request.getName() != null ? request.getName().trim() : "";
+        if (rawName.length() < 2 || rawName.length() > 50) {
+            throw new BadRequestException("Name must be between 2 and 50 characters.");
+        }
+
+        String normalizedEmail = request.getEmail() != null
+                ? request.getEmail().trim().toLowerCase(Locale.ROOT)
+                : "";
+        if (normalizedEmail.length() > 255 || !EMAIL_PATTERN.matcher(normalizedEmail).matches()) {
+            throw new BadRequestException("Please provide a valid email address.");
+        }
+
+        String rawPassword = request.getPassword();
+        if (rawPassword == null || rawPassword.length() < 6 || rawPassword.length() > 200) {
+            throw new BadRequestException("Password must be between 6 and 200 characters.");
+        }
 
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new BadRequestException("Email is already registered!");
