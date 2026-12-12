@@ -70,4 +70,29 @@ class SecurityAndAuthorizationIntegrationTest {
         rateLimitingFilter.reset();
     }
 
+    @Test
+    @DisplayName("Protected endpoints reject missing, empty Bearer, malformed, and tampered JWTs with 401 JSON")
+    void protectedEndpointsRejectAllInvalidAuthenticationModes() throws Exception {
+        String validJwt = registerAndLogin("tamper-base");
+        String tamperedJwt = tamperJwtSignature(validJwt);
+
+        List<String> invalidAuthHeaders = List.of(
+                "",                          // No Authorization header
+                "Bearer ",                   // Empty Bearer token
+                "Bearer not.a.valid.jwt",    // Malformed token
+                "Bearer " + tamperedJwt      // Valid JWT structure with tampered signature
+        );
+
+        for (Supplier<MockHttpServletRequestBuilder> endpointFactory : protectedEndpoints()) {
+            for (String authHeader : invalidAuthHeaders) {
+                MockHttpServletRequestBuilder request = endpointFactory.get()
+                        .header("X-Forwarded-For", clientIp);
+                if (!authHeader.isEmpty()) {
+                    request.header("Authorization", authHeader);
+                }
+                assertUnauthorizedJson(request);
+            }
+        }
+    }
+
 }
