@@ -49,9 +49,6 @@ public class QrCodeService {
         if (text.length() > MAX_TEXT_LENGTH) {
             throw new BadRequestException("QR code content exceeds maximum length of " + MAX_TEXT_LENGTH + " characters.");
         }
-        if (width < MIN_SIZE || width > MAX_SIZE || height < MIN_SIZE || height > MAX_SIZE) {
-            throw new BadRequestException("QR code dimensions must be between " + MIN_SIZE + " and " + MAX_SIZE + " pixels.");
-        }
 
         String normalizedFg = normalizeHexColor(foregroundHex, "#0F172A");
         String normalizedBg = normalizeHexColor(backgroundHex, "#FFFFFF");
