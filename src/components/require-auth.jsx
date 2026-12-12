@@ -1,10 +1,9 @@
-import {useNavigate} from "react-router-dom";
-import {useEffect} from "react";
+import {Navigate} from "react-router-dom";
 import {UrlState} from "@/context";
 import {BarLoader} from "react-spinners";
 
 function RequireAuth({children}) {
-  const navigate = useNavigate();
+  const {loading, authReady, isAuthenticated} = UrlState();
 
   const {loading, isAuthenticated} = UrlState();
 
