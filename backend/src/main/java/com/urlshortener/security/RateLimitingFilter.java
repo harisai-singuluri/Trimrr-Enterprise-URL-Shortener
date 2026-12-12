@@ -98,6 +98,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             return true;
         }
         String path = request.getRequestURI();
+        if (path == null) {
+            return false;
+        }
         return path.equals("/")
                 || path.equals("/health")
                 || path.equals("/api/health")
