@@ -223,4 +223,58 @@ class AuthControllerIntegrationTest {
                 .andExpect(jsonPath("$.message").isString());
     }
 
+    @Test
+    @DisplayName("GET /api/auth/me returns 401 for unauthenticated/invalid token and 200 for valid Bearer JWT")
+    void meEndpointAuthEnforcementAndProfileFetch() throws Exception {
+        // Unauthenticated
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("Unauthorized"));
+
+        // Invalid Bearer token
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer invalid.jwt.token"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("Unauthorized"));
+
+        // Register & login to obtain valid Bearer JWT
+        String unique = UUID.randomUUID().toString().substring(0, 8);
+        String email = "me.user." + unique + "@example.com";
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Me Profile User",
+                                  "email": "%s",
+                                  "password": "ValidPassword123"
+                                }
+                                """.formatted(email)))
+                .andExpect(status().isOk());
+
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "password": "ValidPassword123"
+                                }
+                                """.formatted(email)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode loginJson = objectMapper.readTree(loginResult.getResponse().getContentAsString());
+        String jwt = loginJson.get("token").asText();
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.email").value(email))
+                .andExpect(jsonPath("$.name").value("Me Profile User"))
+                .andExpect(jsonPath("$.role").value("authenticated"));
+    }
+
 }
