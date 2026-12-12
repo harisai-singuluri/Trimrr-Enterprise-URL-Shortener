@@ -31,4 +31,36 @@ describe("apiAuth", () => {
     console.error = originalConsoleError;
   });
 
+  it("login stores JWT token and user with user_metadata in localStorage", async () => {
+    globalThis.fetch = async (url, options) => {
+      assert.equal(url, "/api/auth/login");
+      assert.equal(options.method, "POST");
+      assert.deepEqual(JSON.parse(options.body), {
+        email: "alice@trimrr.io",
+        password: "secret",
+      });
+      return new Response(
+        JSON.stringify({
+          token: "jwt-123",
+          user: {
+            id: 1,
+            email: "alice@trimrr.io",
+            name: "Alice",
+            profilePic: "/uploads/dp-1.png",
+          },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      );
+    };
+
+    const user = await login({ email: "alice@trimrr.io", password: "secret" });
+    assert.equal(user.role, "authenticated");
+    assert.deepEqual(user.user_metadata, {
+      name: "Alice",
+      profile_pic: "/uploads/dp-1.png",
+    });
+    assert.equal(localStorage.getItem("token"), "jwt-123");
+    assert.deepEqual(JSON.parse(localStorage.getItem("user")), user);
+  });
+
 });
