@@ -34,6 +34,7 @@ public class UrlController {
     }
 
     @PostMapping
+    @Operation(summary = "Create a new shortened URL")
     public ResponseEntity<UrlResponse> createUrl(
             @Valid @RequestBody UrlRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
