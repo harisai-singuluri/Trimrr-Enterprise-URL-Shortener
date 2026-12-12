@@ -24,6 +24,7 @@ public class UrlRequest {
     @Size(max = 255, message = "Title must not exceed 255 characters")
     private String title;
 
+    @Size(max = 50, message = "Custom alias must not exceed 50 characters")
     private String customUrl;
 
     @JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
