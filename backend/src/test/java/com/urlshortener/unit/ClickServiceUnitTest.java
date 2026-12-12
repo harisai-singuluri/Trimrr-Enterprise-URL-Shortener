@@ -187,4 +187,19 @@ class ClickServiceUnitTest {
         assertEquals("Tokyo", batch.get(0).getCity());
     }
 
+    @Test
+    @DisplayName("insertClickAnalyticsAsync saves click row and swallows repository exceptions")
+    void insertClickAnalyticsAsyncHandlesSuccessAndFailure() {
+        Url url = Url.builder().id(50L).build();
+        when(urlRepository.getReferenceById(50L)).thenReturn(url);
+
+        CompletableFuture<Void> ok = clickService.insertClickAnalyticsAsync(50L, "Berlin", "DE", "desktop", "Chrome", "Linux", "Direct");
+        assertTrue(ok.isDone());
+        verify(clickRepository).save(any(Click.class));
+
+        doThrow(new RuntimeException("DB down")).when(clickRepository).save(any(Click.class));
+        CompletableFuture<Void> failedGracefully = clickService.insertClickAnalyticsAsync(50L, "Berlin", "DE", "desktop", "Chrome", "Linux", "Direct");
+        assertTrue(failedGracefully.isDone());
+        assertFalse(failedGracefully.isCompletedExceptionally());
+    }
 }
