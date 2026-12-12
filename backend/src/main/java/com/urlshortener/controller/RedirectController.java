@@ -37,6 +37,9 @@ public class RedirectController {
             HttpServletRequest request,
             HttpServletResponse response) throws IOException {
 
+        response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+        response.setHeader("Pragma", "no-cache");
+
         Url url;
         try {
             url = urlService.resolveUrl(code);
