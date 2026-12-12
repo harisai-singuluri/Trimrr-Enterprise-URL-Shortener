@@ -75,4 +75,24 @@ class UrlCacheServiceTest {
         assertDoesNotThrow(() -> cacheService.evict("", "  "));
     }
 
+    @Test
+    @DisplayName("Expires entries past TTL and evicts them lazily on get")
+    void expiresEntriesPastTtl() {
+        Url url = sampleUrl("ttl001", "ttl-alias");
+        cacheService.put(url);
+
+        Map<?, ?> rawMap = (Map<?, ?>) ReflectionTestUtils.getField(cacheService, "cache");
+        assertNotNull(rawMap);
+        Object entry = rawMap.get("ttl001");
+        assertNotNull(entry);
+
+        // Simulate clock moving past TTL without sleeping
+        ReflectionTestUtils.setField(entry, "expiresAtMillis", System.currentTimeMillis() - 1_000L);
+
+        assertTrue(cacheService.get("ttl001").isEmpty());
+        assertTrue(cacheService.get("ttl-alias").isEmpty());
+        assertFalse(rawMap.containsKey("ttl001"));
+        assertFalse(rawMap.containsKey("ttl-alias"));
+    }
+
 }
