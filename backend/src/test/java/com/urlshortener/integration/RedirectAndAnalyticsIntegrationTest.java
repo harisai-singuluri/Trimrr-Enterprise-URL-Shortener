@@ -363,4 +363,21 @@ class RedirectAndAnalyticsIntegrationTest {
                 .andExpect(jsonPath("$.status").value(403));
     }
 
+    @Test
+    @DisplayName("GET /api/health and /api/health/ready return 200 UP with database=UP")
+    void healthAndReadinessEndpointsReturnUp() throws Exception {
+        mockMvc.perform(get("/api/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.service").value("URL Shortener API"))
+                .andExpect(jsonPath("$.timestamp").isNumber());
+
+        mockMvc.perform(get("/api/health/ready"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.database").value("UP"))
+                .andExpect(jsonPath("$.service").value("URL Shortener API"))
+                .andExpect(jsonPath("$.timestamp").isNumber());
+    }
+
 }
