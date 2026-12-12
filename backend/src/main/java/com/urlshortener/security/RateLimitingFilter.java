@@ -104,6 +104,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         return path.equals("/")
                 || path.equals("/health")
                 || path.equals("/api/health")
+                || path.startsWith("/api/health/")
                 || path.startsWith("/uploads/")
                 || path.startsWith("/swagger-ui")
                 || path.startsWith("/v3/api-docs")
