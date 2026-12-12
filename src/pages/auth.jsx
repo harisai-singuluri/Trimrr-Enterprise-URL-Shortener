@@ -9,7 +9,7 @@ import {Link2} from "lucide-react";
 function Auth() {
   let [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const {isAuthenticated, loading} = UrlState();
+  const {isAuthenticated, loading, authReady} = UrlState();
   const longLink = searchParams.get("createNew");
 
   useEffect(() => {
