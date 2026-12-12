@@ -52,8 +52,13 @@ const LinkPage = () => {
   useEffect(() => {
     setLocalUrl(null);
     fn();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, fn]);
+
+  useEffect(() => {
+    if (fetchedUrl) {
+      setLocalUrl(fetchedUrl);
+    }
+  }, [fetchedUrl]);
 
   useEffect(() => {
     if (!error && loading === false) fnStats();
