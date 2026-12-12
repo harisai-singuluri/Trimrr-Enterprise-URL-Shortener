@@ -72,9 +72,7 @@ public class QrCodeService {
 
             ByteArrayOutputStream pngOutputStream = new ByteArrayOutputStream();
             MatrixToImageWriter.writeToStream(bitMatrix, "PNG", pngOutputStream, config);
-            byte[] pngData = pngOutputStream.toByteArray();
-
-            return "data:image/png;base64," + Base64.getEncoder().encodeToString(pngData);
+            return "data:image/png;base64," + Base64.getEncoder().encodeToString(pngOutputStream.toByteArray());
         } catch (BadRequestException e) {
             throw e;
         } catch (Exception e) {
