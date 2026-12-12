@@ -90,4 +90,103 @@ class UrlControllerIntegrationTest {
                 .get("token").asText();
     }
 
+    @Test
+    @DisplayName("Full URL CRUD + update + status toggle + delete lifecycle")
+    void fullUrlCrudAndUpdateLifecycle() throws Exception {
+        String jwt = registerAndLogin("crud-owner");
+        String customAlias = "crud-" + UUID.randomUUID().toString().substring(0, 8);
+
+        // 1. Create URL
+        MvcResult createResult = mockMvc.perform(post("/api/urls")
+                        .header("Authorization", "Bearer " + jwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Initial Launch Link",
+                                  "originalUrl": "https://example.com/v1",
+                                  "customUrl": "%s",
+                                  "qrForegroundColor": "#0F172A",
+                                  "qrBackgroundColor": "#FFFFFF"
+                                }
+                                """.formatted(customAlias)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.title").value("Initial Launch Link"))
+                .andExpect(jsonPath("$.originalUrl").value("https://example.com/v1"))
+                .andExpect(jsonPath("$.shortUrl").value(customAlias))
+                .andExpect(jsonPath("$.customUrl").value(customAlias))
+                .andExpect(jsonPath("$.isActive").value(true))
+                .andExpect(jsonPath("$.clickCount").value(0))
+                .andExpect(jsonPath("$.qrCode", startsWith("data:image/png;base64,")))
+                .andReturn();
+
+        JsonNode created = objectMapper.readTree(createResult.getResponse().getContentAsString());
+        long urlId = created.get("id").asLong();
+        String initialQr = created.get("qrCode").asText();
+
+        // 2. List user URLs
+        mockMvc.perform(get("/api/urls")
+                        .header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id", hasItem((int) urlId)));
+
+        // 3. Get single URL details
+        mockMvc.perform(get("/api/urls/" + urlId)
+                        .header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(urlId))
+                .andExpect(jsonPath("$.title").value("Initial Launch Link"));
+
+        // 4. Update URL (title, destination URL, future UTC expiresAt, maxClicks, QR colors)
+        MvcResult updateResult = mockMvc.perform(put("/api/urls/" + urlId)
+                        .header("Authorization", "Bearer " + jwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Updated Launch Link",
+                                  "originalUrl": "https://example.com/v2/updated",
+                                  "expiresAt": "2032-08-20T15:45:00.000Z",
+                                  "maxClicks": 25,
+                                  "qrForegroundColor": "#4F46E5",
+                                  "qrBackgroundColor": "#F8FAFC"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(urlId))
+                .andExpect(jsonPath("$.title").value("Updated Launch Link"))
+                .andExpect(jsonPath("$.originalUrl").value("https://example.com/v2/updated"))
+                .andExpect(jsonPath("$.expiresAt").value("2032-08-20T15:45:00Z"))
+                .andExpect(jsonPath("$.expiresAt", endsWith("Z")))
+                .andExpect(jsonPath("$.maxClicks").value(25))
+                .andExpect(jsonPath("$.qrForegroundColor").value("#4F46E5"))
+                .andExpect(jsonPath("$.qrBackgroundColor").value("#F8FAFC"))
+                .andExpect(jsonPath("$.qrCode", startsWith("data:image/png;base64,")))
+                .andReturn();
+
+        String updatedQr = objectMapper.readTree(updateResult.getResponse().getContentAsString())
+                .get("qrCode").asText();
+        assertNotEquals(initialQr, updatedQr, "QR code should be regenerated when QR colors change");
+
+        // 5. Pause and reactivate URL via /status
+        mockMvc.perform(put("/api/urls/" + urlId + "/status?isActive=false")
+                        .header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isActive").value(false));
+
+        mockMvc.perform(put("/api/urls/" + urlId + "/status?isActive=true")
+                        .header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isActive").value(true));
+
+        // 6. Delete URL and confirm 404 afterward
+        mockMvc.perform(delete("/api/urls/" + urlId)
+                        .header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/urls/" + urlId)
+                        .header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
 }
