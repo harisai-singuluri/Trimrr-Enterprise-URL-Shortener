@@ -12,13 +12,16 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.util.Base64;
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 @Service
 public class QrCodeService {
 
     private static final Pattern HEX_COLOR_PATTERN = Pattern.compile("^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$");
-    private static final int MIN_SIZE = 64;
+    private static final int MIN_SIZE = 150;
     private static final int MAX_SIZE = 1024;
     private static final int MAX_TEXT_LENGTH = 2048;
 
