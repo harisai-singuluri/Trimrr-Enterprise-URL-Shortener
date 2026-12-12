@@ -51,7 +51,16 @@ export async function getLongUrl(id) {
   };
 }
 
-export async function createUrl({title, longUrl, customUrl, expiresAt, password, maxClicks, qrForegroundColor, qrBackgroundColor}) {
+export async function createUrl({
+  title,
+  longUrl,
+  customUrl,
+  expiresAt,
+  password,
+  maxClicks,
+  qrForegroundColor,
+  qrBackgroundColor,
+}) {
   const url = await apiClient("/urls", {
     method: "POST",
     body: {
