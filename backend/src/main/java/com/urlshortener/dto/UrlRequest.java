@@ -30,6 +30,7 @@ public class UrlRequest {
     @JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
     private LocalDateTime expiresAt;
 
+    @Size(max = 200, message = "Password must not exceed 200 characters")
     private String password;
 
     private Integer maxClicks;
