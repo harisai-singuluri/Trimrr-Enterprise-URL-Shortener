@@ -232,4 +232,43 @@ class UrlControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(403));
     }
 
+    @Test
+    @DisplayName("Reserved custom aliases and unsafe URL schemes are rejected with HTTP 400")
+    void reservedAliasAndUnsafeUrlSchemesRejected() throws Exception {
+        String jwt = registerAndLogin("url-validation");
+
+        for (String reserved : List.of("dashboard", "auth", "api", "unlock")) {
+            mockMvc.perform(post("/api/urls")
+                            .header("Authorization", "Bearer " + jwt)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "title": "Reserved Test",
+                                      "originalUrl": "https://example.com",
+                                      "customUrl": "%s"
+                                    }
+                                    """.formatted(reserved)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400));
+        }
+
+        for (String unsafeUrl : List.of(
+                "javascript:alert(1)",
+                "data:text/html,<script>alert(1)</script>",
+                "vbscript:msgbox(1)",
+                "file:///etc/passwd")) {
+            mockMvc.perform(post("/api/urls")
+                            .header("Authorization", "Bearer " + jwt)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "title": "Unsafe URL Test",
+                                      "originalUrl": "%s"
+                                    }
+                                    """.formatted(unsafeUrl)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400));
+        }
+    }
+
 }
