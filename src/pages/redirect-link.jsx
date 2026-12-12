@@ -15,8 +15,7 @@ const RedirectLink = () => {
 
   useEffect(() => {
     fn();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, fn]);
 
   useEffect(() => {
     if (!loading && data) {
