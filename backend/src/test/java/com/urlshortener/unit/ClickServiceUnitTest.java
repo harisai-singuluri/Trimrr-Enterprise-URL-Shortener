@@ -157,4 +157,34 @@ class ClickServiceUnitTest {
         assertEquals("London", responses.get(0).getCity());
     }
 
+    @Test
+    @DisplayName("getClicksForUrls handles null/empty lists and enforces ownership across batch")
+    void getClicksForUrlsHandlesEmptyAndEnforcesOwnership() {
+        assertTrue(clickService.getClicksForUrls(null, owner.getId()).isEmpty());
+        assertTrue(clickService.getClicksForUrls(Collections.emptyList(), owner.getId()).isEmpty());
+        assertTrue(clickService.getClicksForUrls(Arrays.asList(null, null), owner.getId()).isEmpty());
+        verifyNoInteractions(urlRepository, clickRepository);
+
+        Url u1 = Url.builder().id(1L).user(owner).build();
+        Url u2 = Url.builder().id(2L).user(otherUser).build();
+        when(urlRepository.findAllById(List.of(1L, 2L))).thenReturn(List.of(u1, u2));
+
+        assertThrows(ForbiddenException.class, () ->
+                clickService.getClicksForUrls(List.of(1L, 2L), owner.getId()));
+        verifyNoInteractions(clickRepository);
+
+        when(urlRepository.findAllById(List.of(1L, 99L))).thenReturn(List.of(u1));
+        assertThrows(ResourceNotFoundException.class, () ->
+                clickService.getClicksForUrls(List.of(1L, 99L), owner.getId()));
+
+        when(urlRepository.findAllById(List.of(1L))).thenReturn(List.of(u1));
+        when(clickRepository.findAllByUrlIdIn(List.of(1L))).thenReturn(List.of(
+                Click.builder().id(5L).url(u1).city("Tokyo").country("JP").device("desktop").browser("Edge").os("Windows").referrer("Google").build()
+        ));
+
+        List<ClickResponse> batch = clickService.getClicksForUrls(Arrays.asList(1L, 1L, null), owner.getId());
+        assertEquals(1, batch.size());
+        assertEquals("Tokyo", batch.get(0).getCity());
+    }
+
 }
