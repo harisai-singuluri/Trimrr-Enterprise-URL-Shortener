@@ -238,7 +238,6 @@ const QrStudioPage = () => {
             </span>
           </div>
 
-          {/* QR Container */}
           <div
             className="p-4 rounded-2xl border border-slate-200 shadow-inner flex items-center justify-center transition-all min-h-[250px]"
             style={{backgroundColor: bgColor}}
