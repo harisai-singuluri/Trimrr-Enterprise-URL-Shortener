@@ -22,7 +22,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        String normalizedEmail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+        if (email == null || email.isBlank()) {
+            throw new UsernameNotFoundException("User not found");
+        }
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
         User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + normalizedEmail));
         return new CustomUserDetails(user);
