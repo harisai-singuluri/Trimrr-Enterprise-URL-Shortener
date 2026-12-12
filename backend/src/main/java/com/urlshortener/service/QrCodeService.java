@@ -33,6 +33,16 @@ public class QrCodeService {
     }
 
     public String generateQrCodeBase64(String text, int width, int height, String foregroundHex, String backgroundHex) {
+        return generateQrCodeBase64(text, width, height, foregroundHex, backgroundHex, DEFAULT_ECC);
+    }
+
+    public String generateQrCodeBase64(
+            String text,
+            int width,
+            int height,
+            String fgHex,
+            String bgHex,
+            String errorCorrection) {
         if (text == null || text.isBlank()) {
             throw new BadRequestException("QR code content cannot be empty.");
         }
