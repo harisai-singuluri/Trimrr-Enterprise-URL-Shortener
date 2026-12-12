@@ -97,6 +97,7 @@ public class UrlController {
     }
 
     @PostMapping("/unlock/{code}")
+    @Operation(summary = "Verify password and unlock a protected short URL")
     public ResponseEntity<UnlockResponse> unlockUrl(
             @PathVariable("code") String code,
             @Valid @RequestBody UnlockRequest request) {
