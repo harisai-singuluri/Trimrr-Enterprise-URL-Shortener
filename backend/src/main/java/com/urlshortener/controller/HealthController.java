@@ -27,6 +27,7 @@ public class HealthController {
     }
 
     @GetMapping({"/", "/health", "/api/health"})
+    @Operation(summary = "Liveness check")
     public ResponseEntity<Map<String, Object>> healthCheck() {
         return ResponseEntity.ok(Map.of(
                 "status", "UP",
