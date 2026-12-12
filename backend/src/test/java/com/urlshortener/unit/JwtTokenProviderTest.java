@@ -119,4 +119,13 @@ class JwtTokenProviderTest {
         assertFalse(tokenProvider.validateToken(expiredToken));
     }
 
+    @Test
+    @DisplayName("Returns false for blank, null, or malformed tokens")
+    void returnsFalseForBlankAndMalformedTokens() {
+        assertFalse(tokenProvider.validateToken(null));
+        assertFalse(tokenProvider.validateToken(""));
+        assertFalse(tokenProvider.validateToken("   "));
+        assertFalse(tokenProvider.validateToken("not.a.jwt"));
+        assertFalse(tokenProvider.validateToken("abc"));
+    }
 }
