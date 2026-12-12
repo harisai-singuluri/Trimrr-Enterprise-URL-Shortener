@@ -98,4 +98,23 @@ describe("apiClicks", () => {
     assert.equal(single[0].url_id, 5);
   });
 
+  it("storeClicks logs click payload asynchronously and normalizes destination redirect URL", async () => {
+    globalThis.window = { innerWidth: 1280, location: { href: "" } };
+    globalThis.document = { referrer: "https://google.com" };
+
+    let capturedBody;
+    globalThis.fetch = async (url, options) => {
+      assert.equal(url, "/api/clicks");
+      assert.equal(options.method, "POST");
+      capturedBody = JSON.parse(options.body);
+      return new Response(null, { status: 204 });
+    };
+
+    await storeClicks({ id: 42, originalUrl: "example.com/landing" });
+
+    assert.equal(globalThis.window.location.href, "https://example.com/landing");
+    assert.equal(capturedBody.urlId, 42);
+    assert.equal(capturedBody.device, "desktop");
+    assert.equal(capturedBody.referrer, "https://google.com");
+  });
 });
