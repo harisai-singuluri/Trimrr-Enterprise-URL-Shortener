@@ -54,4 +54,48 @@ describe("apiClicks", () => {
     assert.equal(fetchCalled, false);
   });
 
+  it("getClicksForUrls and getClicksForUrl query endpoints and map snake_case click rows", async () => {
+    const calledUrls = [];
+    globalThis.fetch = async (url) => {
+      calledUrls.push(url);
+      return new Response(
+        JSON.stringify([
+          {
+            id: 100,
+            urlId: 5,
+            city: "Bengaluru",
+            country: "IN",
+            device: "desktop",
+            browser: "Chrome",
+            os: "macOS",
+            referrer: "Direct",
+            createdAt: "2026-12-12T09:00:00Z",
+          },
+        ]),
+        { status: 200, headers: { "content-type": "application/json" } }
+      );
+    };
+
+    const batch = await getClicksForUrls([5, 6]);
+    assert.equal(calledUrls[0], "/api/clicks/urls?ids=5,6");
+    assert.deepEqual(batch, [
+      {
+        id: 100,
+        url_id: 5,
+        city: "Bengaluru",
+        country: "IN",
+        device: "desktop",
+        browser: "Chrome",
+        os: "macOS",
+        referrer: "Direct",
+        created_at: "2026-12-12T09:00:00Z",
+      },
+    ]);
+
+    const single = await getClicksForUrl(5);
+    assert.equal(calledUrls[1], "/api/clicks/url/5");
+    assert.equal(single.length, 1);
+    assert.equal(single[0].url_id, 5);
+  });
+
 });
