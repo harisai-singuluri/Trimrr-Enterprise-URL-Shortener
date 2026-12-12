@@ -126,4 +126,38 @@ class SecurityAndAuthorizationIntegrationTest {
                 .andExpect(jsonPath("$.message", containsString(expectedMessage)));
     }
 
+    @Test
+    @DisplayName("CORS rejects untrusted external origins and allows configured Vercel frontend origin")
+    void corsEnforcesOriginAllowlist() throws Exception {
+        // Untrusted origin preflight and actual request must be rejected
+        mockMvc.perform(options("/api/urls")
+                        .header("Origin", UNTRUSTED_ORIGIN)
+                        .header("Access-Control-Request-Method", "GET")
+                        .header("X-Forwarded-For", clientIp))
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+
+        mockMvc.perform(get("/api/health")
+                        .header("Origin", UNTRUSTED_ORIGIN)
+                        .header("X-Forwarded-For", clientIp))
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+
+        // Allowed frontend origin preflight and actual request must succeed with CORS headers
+        mockMvc.perform(options("/api/urls")
+                        .header("Origin", ALLOWED_ORIGIN)
+                        .header("Access-Control-Request-Method", "GET")
+                        .header("X-Forwarded-For", clientIp))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", ALLOWED_ORIGIN))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+
+        mockMvc.perform(get("/api/health")
+                        .header("Origin", ALLOWED_ORIGIN)
+                        .header("X-Forwarded-For", clientIp))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", ALLOWED_ORIGIN))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+    }
+
 }
