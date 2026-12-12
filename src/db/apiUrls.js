@@ -39,6 +39,7 @@ export async function getUrl({id}) {
 export async function getLongUrl(id) {
   const url = await apiClient(`/urls/resolve/${id}`, {
     method: "GET",
+    cache: "no-store",
   });
 
   return {
