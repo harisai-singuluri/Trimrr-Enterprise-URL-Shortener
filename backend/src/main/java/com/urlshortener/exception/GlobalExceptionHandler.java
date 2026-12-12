@@ -61,9 +61,27 @@ public class GlobalExceptionHandler {
                 "Malformed request payload or invalid date/value format.");
     }
 
-    @ExceptionHandler({MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class})
-    public ResponseEntity<Map<String, Object>> handleBadParams(Exception ex) {
-        return buildResponse(HttpStatus.BAD_REQUEST, "Bad Request", ex.getMessage());
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        String message = "Invalid value for parameter '" + ex.getName() + "'.";
+        return buildResponse(HttpStatus.BAD_REQUEST, "Bad Request", message);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingParam(MissingServletRequestParameterException ex) {
+        String message = "Missing required parameter '" + ex.getParameterName() + "'.";
+        return buildResponse(HttpStatus.BAD_REQUEST, "Bad Request", message);
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingPart(MissingServletRequestPartException ex) {
+        String message = "Missing required upload part '" + ex.getRequestPartName() + "'.";
+        return buildResponse(HttpStatus.BAD_REQUEST, "Bad Request", message);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleConstraintViolation(ConstraintViolationException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "Validation Error", ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
