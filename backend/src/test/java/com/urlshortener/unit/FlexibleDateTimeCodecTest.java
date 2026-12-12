@@ -38,4 +38,14 @@ class FlexibleDateTimeCodecTest {
         assertEquals(LocalDateTime.of(2026, 12, 12, 9, 30, 0), withoutMillis);
     }
 
+    @Test
+    @DisplayName("Converts positive and negative offset timestamps (+05:30, -04:00) to UTC")
+    void convertsOffsetsToUtc() throws Exception {
+        LocalDateTime fromIst = objectMapper.readValue("\"2026-12-12T15:00:00+05:30\"", LocalDateTime.class);
+        assertEquals(LocalDateTime.of(2026, 12, 12, 9, 30, 0), fromIst);
+
+        LocalDateTime fromEdtAcrossMidnight = objectMapper.readValue("\"2026-12-12T22:00:00-04:00\"", LocalDateTime.class);
+        assertEquals(LocalDateTime.of(2026, 12, 13, 2, 0, 0), fromEdtAcrossMidnight);
+    }
+
 }
