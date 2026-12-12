@@ -26,7 +26,7 @@ import java.util.Map;
 public class UrlController {
 
     private final UrlService urlService;
-    private final com.urlshortener.service.QrCodeService qrCodeService;
+    private final QrCodeService qrCodeService;
 
     public UrlController(UrlService urlService, com.urlshortener.service.QrCodeService qrCodeService) {
         this.urlService = urlService;
