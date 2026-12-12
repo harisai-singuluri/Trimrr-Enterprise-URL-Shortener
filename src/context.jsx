@@ -23,7 +23,9 @@ const UrlProvider = ({children}) => {
   }, [fetchUser]);
 
   return (
-    <UrlContext.Provider value={{user, fetchUser, loading, isAuthenticated}}>
+    <UrlContext.Provider
+      value={{user, fetchUser, loading, authReady, isAuthenticated}}
+    >
       {children}
     </UrlContext.Provider>
   );
