@@ -290,4 +290,37 @@ class UrlServiceUnitTest {
         verify(urlRepository).delete(owned);
     }
 
+    @Test
+    @DisplayName("resolveUrl uses cache hit without DB query and evicts/deactivates expired links")
+    void resolveUrlCacheHitAndExpirationHandling() {
+        Url activeCached = Url.builder()
+                .id(90L)
+                .originalUrl("https://example.com/fast")
+                .shortUrl("fast90")
+                .isActive(true)
+                .clickCount(1)
+                .build();
+        when(urlCacheService.get("fast90")).thenReturn(Optional.of(activeCached));
+
+        Url resolved = urlService.resolveUrl("fast90");
+        assertEquals("https://example.com/fast", resolved.getOriginalUrl());
+        verify(urlRepository, never()).findByShortUrlOrCustomUrl(anyString());
+
+        Url expired = Url.builder()
+                .id(91L)
+                .originalUrl("https://example.com/old")
+                .shortUrl("old91")
+                .customUrl("old-alias")
+                .isActive(true)
+                .expiresAt(LocalDateTime.now(ZoneOffset.UTC).minusMinutes(2))
+                .clickCount(0)
+                .build();
+        when(urlCacheService.get("old91")).thenReturn(Optional.empty());
+        when(urlRepository.findByShortUrlOrCustomUrl("old91")).thenReturn(Optional.of(expired));
+
+        assertThrows(BadRequestException.class, () -> urlService.resolveUrl("old91"));
+        verify(urlCacheService).evict("old91", "old-alias");
+        verify(urlRepository).deactivateUrl(91L);
+    }
+
 }
