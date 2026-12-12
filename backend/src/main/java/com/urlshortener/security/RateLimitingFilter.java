@@ -146,6 +146,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             response.setHeader("Retry-After", String.valueOf(retryAfter));
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
 
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("timestamp", Instant.now().toString());
