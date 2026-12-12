@@ -20,7 +20,7 @@ public class UserRegisterRequest {
     private String email;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 6, message = "Password must be at least 6 characters")
+    @Size(min = 6, max = 200, message = "Password must be between 6 and 200 characters")
     private String password;
 
     @NotBlank(message = "Name is required")
