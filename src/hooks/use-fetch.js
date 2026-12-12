@@ -5,7 +5,12 @@ const useFetch = (cb, options) => {
   const [loading, setLoading] = useState(null);
   const [error, setError] = useState(null);
 
-  const fn = async (...args) => {
+  const cbRef = useRef(cb);
+  const optionsRef = useRef(options);
+  cbRef.current = cb;
+  optionsRef.current = options;
+
+  const fn = useCallback(async (...args) => {
     setLoading(true);
     setError(null);
     try {
