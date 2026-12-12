@@ -108,4 +108,29 @@ class UrlServiceUnitTest {
         verify(urlCacheService).put(any(Url.class));
     }
 
+    @Test
+    @DisplayName("createUrl generates 6-char random short code when customUrl is omitted")
+    void createUrlGeneratesShortCode() {
+        stubQrDefaults();
+        when(urlRepository.existsByShortUrl(anyString())).thenReturn(false);
+        when(urlRepository.save(any(Url.class))).thenAnswer(inv -> {
+            Url u = inv.getArgument(0);
+            u.setId(101L);
+            return u;
+        });
+
+        UrlRequest request = UrlRequest.builder()
+                .title("Random Code")
+                .originalUrl("http://legacy.example.com/page")
+                .build();
+
+        UrlResponse response = urlService.createUrl(request, owner);
+
+        assertNotNull(response.getShortUrl());
+        assertEquals(6, response.getShortUrl().length());
+        assertNull(response.getCustomUrl());
+        assertEquals("http://legacy.example.com/page", response.getOriginalUrl());
+        verify(qrCodeService).generateQrCodeBase64(eq("https://trimrr.test/" + response.getShortUrl()), eq(300), eq(300), eq("#0F172A"), eq("#FFFFFF"));
+    }
+
 }
