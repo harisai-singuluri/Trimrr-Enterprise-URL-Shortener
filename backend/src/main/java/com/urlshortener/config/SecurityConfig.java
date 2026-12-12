@@ -107,8 +107,23 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(List.of(
-                "http://localhost:*", "http://127.0.0.1:*", "https://*.vercel.app", "https://*.onrender.com", "*"));
+        List<String> originPatterns = new ArrayList<>();
+        if (corsAllowedOrigins != null && !corsAllowedOrigins.isBlank()) {
+            Arrays.stream(corsAllowedOrigins.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty() && !"*".equals(s))
+                    .forEach(originPatterns::add);
+        }
+        if (frontendUrl != null && !frontendUrl.isBlank()) {
+            String normalizedFrontend = frontendUrl.trim();
+            if (normalizedFrontend.endsWith("/")) {
+                normalizedFrontend = normalizedFrontend.substring(0, normalizedFrontend.length() - 1);
+            }
+            if (!originPatterns.contains(normalizedFrontend)) {
+                originPatterns.add(normalizedFrontend);
+            }
+        }
+        configuration.setAllowedOriginPatterns(originPatterns);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setExposedHeaders(List.of(
