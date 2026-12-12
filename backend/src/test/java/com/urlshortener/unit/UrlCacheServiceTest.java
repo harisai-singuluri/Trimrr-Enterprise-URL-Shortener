@@ -137,4 +137,22 @@ class UrlCacheServiceTest {
         assertEquals(3, secondRead.getClickCount());
         assertTrue(secondRead.getIsActive());
     }
+
+    @Test
+    @DisplayName("Tracks negative cache hits to block 404 DB floods and clears on put/evict")
+    void negativeCachePreventsMissFloodAndClearsOnWrite() {
+        assertFalse(cacheService.isMissing("nonexistent"));
+        cacheService.putMissing("nonexistent");
+        assertTrue(cacheService.isMissing("nonexistent"));
+
+        // Creating or putting that alias immediately clears its negative cache marker
+        cacheService.put(sampleUrl("nonexistent", "custom-new"));
+        assertFalse(cacheService.isMissing("nonexistent"));
+        assertTrue(cacheService.get("nonexistent").isPresent());
+
+        cacheService.putMissing("evict-me");
+        assertTrue(cacheService.isMissing("evict-me"));
+        cacheService.evict("evict-me", null);
+        assertFalse(cacheService.isMissing("evict-me"));
+    }
 }
