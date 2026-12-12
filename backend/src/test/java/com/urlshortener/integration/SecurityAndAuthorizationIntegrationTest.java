@@ -160,4 +160,95 @@ class SecurityAndAuthorizationIntegrationTest {
                 .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
     }
 
+    @Test
+    @DisplayName("API responses include strict HTTP security headers")
+    void apiResponsesIncludeSecurityHeaders() throws Exception {
+        String jwt = registerAndLogin("headers-user");
+
+        mockMvc.perform(get("/api/health")
+                        .header("X-Forwarded-For", clientIp))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
+                .andExpect(header().string("Permissions-Policy", "camera=(), microphone=(), geolocation=()"))
+                .andExpect(header().string("X-Frame-Options", "SAMEORIGIN"));
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + jwt)
+                        .header("X-Forwarded-For", clientIp))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
+                .andExpect(header().string("Permissions-Policy", "camera=(), microphone=(), geolocation=()"))
+                .andExpect(header().string("X-Frame-Options", "SAMEORIGIN"));
+    }
+
+    private List<Supplier<MockHttpServletRequestBuilder>> protectedEndpoints() {
+        return List.of(
+                () -> get("/api/auth/me"),
+                () -> get("/api/urls"),
+                () -> post("/api/urls")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"originalUrl\":\"https://example.com\",\"title\":\"Test\"}"),
+                () -> get("/api/urls/1"),
+                () -> put("/api/urls/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Updated\"}"),
+                () -> put("/api/urls/1/status").param("isActive", "false"),
+                () -> delete("/api/urls/1"),
+                () -> get("/api/clicks/url/1"),
+                () -> get("/api/clicks/urls").param("ids", "1")
+        );
+    }
+
+    private void assertUnauthorizedJson(MockHttpServletRequestBuilder request) throws Exception {
+        mockMvc.perform(request)
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.message").isString());
+    }
+
+    private String registerAndLogin(String prefix) throws Exception {
+        String unique = UUID.randomUUID().toString().substring(0, 8);
+        String email = prefix + "." + unique + "@example.com";
+        String password = "SecurePassword123";
+
+        mockMvc.perform(post("/api/auth/register")
+                        .header("X-Forwarded-For", clientIp)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Security Test User",
+                                  "email": "%s",
+                                  "password": "%s"
+                                }
+                                """.formatted(email, password)))
+                .andExpect(status().isOk());
+
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                        .header("X-Forwarded-For", clientIp)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "password": "%s"
+                                }
+                                """.formatted(email, password)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        return objectMapper.readTree(loginResult.getResponse().getContentAsString())
+                .get("token").asText();
+    }
+
+    private String tamperJwtSignature(String jwt) {
+        int lastDot = jwt.lastIndexOf('.');
+        String prefix = jwt.substring(0, lastDot + 1);
+        String signature = jwt.substring(lastDot + 1);
+        char lastChar = signature.charAt(signature.length() - 1);
+        char alteredChar = lastChar == 'A' ? 'B' : 'A';
+        return prefix + signature.substring(0, signature.length() - 1) + alteredChar;
+    }
 }
