@@ -111,4 +111,33 @@ describe("apiUrls", () => {
     assert.equal(single.is_expired, true);
   });
 
+  it("getLongUrl resolves public link metadata", async () => {
+    let calledUrl;
+    globalThis.fetch = async (url) => {
+      calledUrl = url;
+      return new Response(
+        JSON.stringify({
+          id: 9,
+          originalUrl: "https://example.com/target",
+          title: "Target",
+          hasPassword: true,
+          isExpired: false,
+          isActive: true,
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      );
+    };
+
+    const resolved = await getLongUrl("my-code");
+    assert.equal(calledUrl, "/api/urls/resolve/my-code");
+    assert.deepEqual(resolved, {
+      id: 9,
+      original_url: "https://example.com/target",
+      title: "Target",
+      has_password: true,
+      is_expired: false,
+      is_active: true,
+    });
+  });
+
 });
