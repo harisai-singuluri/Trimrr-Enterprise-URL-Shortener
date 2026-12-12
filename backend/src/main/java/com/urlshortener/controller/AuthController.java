@@ -84,6 +84,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Operation(summary = "Authenticate user and issue JWT token")
     public ResponseEntity<AuthResponse> authenticateUser(@Valid @RequestBody UserLoginRequest loginRequest) {
         String normalizedEmail = loginRequest.getEmail().trim().toLowerCase(Locale.ROOT);
         Authentication authentication = authenticationManager.authenticate(
