@@ -135,6 +135,12 @@ export async function previewQr({text, fgColor, bgColor, size, ecc}) {
     fgColor: fgColor || "#0F172A",
     bgColor: bgColor || "#FFFFFF",
   });
+  if (size !== undefined && size !== null && size !== "") {
+    params.set("size", String(size));
+  }
+  if (ecc) {
+    params.set("ecc", ecc);
+  }
   const data = await apiClient(`/urls/preview-qr?${params.toString()}`, {
     method: "GET",
   });
