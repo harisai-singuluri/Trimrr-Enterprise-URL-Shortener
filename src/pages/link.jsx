@@ -35,7 +35,7 @@ const LinkPage = () => {
 
   const {
     loading,
-    data: url,
+    data: fetchedUrl,
     fn,
     error,
   } = useFetch(getUrl, {id, user_id: user?.id});
