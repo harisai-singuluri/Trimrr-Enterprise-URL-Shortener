@@ -99,7 +99,6 @@ const QrStudioPage = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Controls Column */}
         <div className="lg:col-span-7 flex flex-col gap-6 bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xs">
           <div className="flex flex-col gap-2">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
