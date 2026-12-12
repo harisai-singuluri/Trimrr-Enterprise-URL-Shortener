@@ -50,8 +50,16 @@ public class QrCodeService {
             throw new BadRequestException("QR code content exceeds maximum length of " + MAX_TEXT_LENGTH + " characters.");
         }
 
-        String normalizedFg = normalizeHexColor(foregroundHex, "#0F172A");
-        String normalizedBg = normalizeHexColor(backgroundHex, "#FFFFFF");
+        int clampedWidth = Math.clamp(width, MIN_SIZE, MAX_SIZE);
+        int clampedHeight = Math.clamp(height, MIN_SIZE, MAX_SIZE);
+        String normalizedFg = normalizeHexColor(fgHex, DEFAULT_FG_COLOR);
+        String normalizedBg = normalizeHexColor(bgHex, DEFAULT_BG_COLOR);
+        ErrorCorrectionLevel eccLevel = parseErrorCorrection(errorCorrection);
+
+        Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
+        hints.put(EncodeHintType.ERROR_CORRECTION, eccLevel);
+        hints.put(EncodeHintType.MARGIN, 1);
+        hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
 
         try {
             QRCodeWriter qrCodeWriter = new QRCodeWriter();
