@@ -76,4 +76,14 @@ class FlexibleDateTimeCodecTest {
                 objectMapper.readValue("{}", LocalDateTime.class));
     }
 
+    @Test
+    @DisplayName("Serializes LocalDateTime as UTC 'Z' ISO string and null as JSON null")
+    void serializesUtcLocalDateTime() throws Exception {
+        String json = objectMapper.writeValueAsString(LocalDateTime.of(2026, 12, 12, 9, 30, 5));
+        assertEquals("\"2026-12-12T09:30:05Z\"", json);
+
+        String nullJson = objectMapper.writeValueAsString((LocalDateTime) null);
+        assertEquals("null", nullJson);
+    }
+
 }
