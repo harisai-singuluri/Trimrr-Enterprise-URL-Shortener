@@ -7,6 +7,7 @@ import com.urlshortener.repository.UserRepository;
 import com.urlshortener.service.QrCodeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,21 +21,24 @@ public class DataInitializer implements CommandLineRunner {
     private final UrlRepository urlRepository;
     private final PasswordEncoder passwordEncoder;
     private final QrCodeService qrCodeService;
+    private final String frontendUrl;
 
     public DataInitializer(UserRepository userRepository,
                            UrlRepository urlRepository,
                            PasswordEncoder passwordEncoder,
-                           QrCodeService qrCodeService) {
+                           QrCodeService qrCodeService,
+                           @Value("${app.frontend-url:https://trimrr-urlshortner.vercel.app}") String frontendUrl) {
         this.userRepository = userRepository;
         this.urlRepository = urlRepository;
         this.passwordEncoder = passwordEncoder;
         this.qrCodeService = qrCodeService;
+        String trimmed = (frontendUrl != null && !frontendUrl.isBlank()) ? frontendUrl.trim() : "https://trimrr-urlshortner.vercel.app";
+        this.frontendUrl = trimmed.endsWith("/") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
     }
 
     @Override
     public void run(String... args) {
         try {
-            // Seed default demo user if not present
             if (userRepository.findByEmail("demo@trimrr.com").isEmpty()) {
                 User demoUser = User.builder()
                         .name("Demo User")
@@ -46,10 +50,10 @@ public class DataInitializer implements CommandLineRunner {
                 User savedUser = userRepository.save(demoUser);
                 log.info("Initialized demo user: demo@trimrr.com / password123");
 
-                // Seed sample demo links
                 if (urlRepository.findAllByUserIdOrderByCreatedAtDesc(savedUser.getId()).isEmpty()) {
+                    String liveTarget = frontendUrl + "/trimrr-repo";
                     String qrCode = qrCodeService.generateQrCodeBase64(
-                            "https://github.com/harisai-singuluri/URL-SHORTNER",
+                            liveTarget,
                             300, 300, "#4F46E5", "#FFFFFF"
                     );
 

@@ -5,25 +5,45 @@ import com.google.zxing.client.j2se.MatrixToImageConfig;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
+import com.urlshortener.exception.BadRequestException;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.util.Base64;
+import java.util.regex.Pattern;
 
 @Service
 public class QrCodeService {
+
+    private static final Pattern HEX_COLOR_PATTERN = Pattern.compile("^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$");
+    private static final int MIN_SIZE = 64;
+    private static final int MAX_SIZE = 1024;
+    private static final int MAX_TEXT_LENGTH = 2048;
 
     public String generateQrCodeBase64(String text, int width, int height) {
         return generateQrCodeBase64(text, width, height, "#0F172A", "#FFFFFF");
     }
 
     public String generateQrCodeBase64(String text, int width, int height, String foregroundHex, String backgroundHex) {
+        if (text == null || text.isBlank()) {
+            throw new BadRequestException("QR code content cannot be empty.");
+        }
+        if (text.length() > MAX_TEXT_LENGTH) {
+            throw new BadRequestException("QR code content exceeds maximum length of " + MAX_TEXT_LENGTH + " characters.");
+        }
+        if (width < MIN_SIZE || width > MAX_SIZE || height < MIN_SIZE || height > MAX_SIZE) {
+            throw new BadRequestException("QR code dimensions must be between " + MIN_SIZE + " and " + MAX_SIZE + " pixels.");
+        }
+
+        String normalizedFg = normalizeHexColor(foregroundHex, "#0F172A");
+        String normalizedBg = normalizeHexColor(backgroundHex, "#FFFFFF");
+
         try {
             QRCodeWriter qrCodeWriter = new QRCodeWriter();
             BitMatrix bitMatrix = qrCodeWriter.encode(text, BarcodeFormat.QR_CODE, width, height);
 
-            int fgColor = parseColor(foregroundHex, 0xFF0F172A);
-            int bgColor = parseColor(backgroundHex, 0xFFFFFFFF);
+            int fgColor = parseColor(normalizedFg, 0xFF0F172A);
+            int bgColor = parseColor(normalizedBg, 0xFFFFFFFF);
 
             MatrixToImageConfig config = new MatrixToImageConfig(fgColor, bgColor);
 
@@ -31,26 +51,31 @@ public class QrCodeService {
             MatrixToImageWriter.writeToStream(bitMatrix, "PNG", pngOutputStream, config);
             byte[] pngData = pngOutputStream.toByteArray();
 
-            String base64String = Base64.getEncoder().encodeToString(pngData);
-            return "data:image/png;base64," + base64String;
+            return "data:image/png;base64," + Base64.getEncoder().encodeToString(pngData);
+        } catch (BadRequestException e) {
+            throw e;
         } catch (Exception e) {
             throw new RuntimeException("Error generating custom QR Code: " + e.getMessage(), e);
         }
     }
 
-    private int parseColor(String hex, int defaultColor) {
-        if (hex == null || hex.trim().isEmpty()) {
-            return defaultColor;
+    public String normalizeHexColor(String hex, String defaultHex) {
+        if (hex == null || hex.isBlank()) {
+            return defaultHex;
         }
-        try {
-            String cleanHex = hex.trim().replace("#", "");
-            if (cleanHex.length() == 6) {
-                return 0xFF000000 | (int) Long.parseLong(cleanHex, 16);
-            } else if (cleanHex.length() == 8) {
-                return (int) Long.parseLong(cleanHex, 16);
-            }
-        } catch (Exception ignored) {
-            // fallback to defaultColor on parse failure
+        String trimmed = hex.trim();
+        if (!HEX_COLOR_PATTERN.matcher(trimmed).matches()) {
+            throw new BadRequestException("Invalid hex color format '" + trimmed + "'. Expected #RRGGBB or #AARRGGBB.");
+        }
+        return trimmed;
+    }
+
+    private int parseColor(String hex, int defaultColor) {
+        String cleanHex = hex.substring(1);
+        if (cleanHex.length() == 6) {
+            return 0xFF000000 | (int) Long.parseLong(cleanHex, 16);
+        } else if (cleanHex.length() == 8) {
+            return (int) Long.parseLong(cleanHex, 16);
         }
         return defaultColor;
     }
