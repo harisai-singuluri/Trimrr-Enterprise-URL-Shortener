@@ -29,10 +29,7 @@ const LinkCard = ({url: initialUrl, fetchUrls}) => {
   };
 
   const {loading: loadingDelete, fn: fnDelete} = useFetch(deleteUrl, url.id);
-  const {loading: loadingToggle, fn: fnToggle} = useFetch(
-    toggleUrlStatus,
-    {id: url.id}
-  );
+  const {loading: loadingToggle, fn: fnToggle} = useFetch(toggleUrlStatus);
 
   const handleToggleStatus = async () => {
     try {
