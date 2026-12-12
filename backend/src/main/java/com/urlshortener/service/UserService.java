@@ -78,8 +78,8 @@ public class UserService {
 
         User user = User.builder()
                 .email(normalizedEmail)
-                .password(passwordEncoder.encode(request.getPassword()))
-                .name(normalizedName)
+                .password(passwordEncoder.encode(rawPassword))
+                .name(rawName)
                 .profilePic(profilePicUrl)
                 .build();
 
