@@ -83,8 +83,7 @@ public class UrlService {
         String fgColor = qrCodeService.normalizeHexColor(request.getQrForegroundColor(), "#0F172A");
         String bgColor = qrCodeService.normalizeHexColor(request.getQrBackgroundColor(), "#FFFFFF");
 
-        String redirectTargetUrl = getBaseFrontendUrl() + "/" + shortCode;
-        String qrCodeBase64 = qrCodeService.generateQrCodeBase64(redirectTargetUrl, 300, 300, fgColor, bgColor);
+        String qrCodeBase64 = qrCodeService.generateQrCodeBase64(buildQrTargetUrl(shortCode), 300, 300, fgColor, bgColor);
 
         String encodedPassword = null;
         if (request.getPassword() != null && !request.getPassword().trim().isEmpty()) {
