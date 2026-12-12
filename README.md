@@ -113,6 +113,15 @@ Unlike ordinary URL shorteners, Trimrr comes with powerful extra capabilities:
 
 ---
 
+### 5. 🚀 Production Scalability & Security Hardening (100k+ RPM Architecture)
+- **Database Indexes & Atomic Concurrency**: Indexed columns (`short_url`, `custom_url`, `user_id`, `expires_at`, `url_id`, `created_at`) plus atomic JPQL click-claiming updates (`claimBurnerClickAtomic`) ensure single-use burner links cannot be over-used under concurrent burst traffic.
+- **Bounded Hot-Link Cache & Async Thread Pool**: Frequently visited short links are served from a bounded 50,000-entry in-memory TTL cache (`UrlCacheService`), while click analytics run on a dedicated bounded `clickAnalyticsExecutor` (`AsyncConfig`) with HikariCP & Tomcat concurrency tuning.
+- **Per-IP Rate Limiting & Brute-Force Defense**: `RateLimitingFilter` guards `/api/auth/login`, `/api/auth/register`, and `/api/urls/unlock/**` against brute-force attacks (HTTP `429` JSON + `X-RateLimit-*` headers) while allowing high-throughput public redirects.
+- **UTC Timeline Synchronization & Input Guards**: All expiration timestamps normalize to UTC (`FlexibleLocalDateTimeDeserializer` / `UtcLocalDateTimeSerializer`), dangerous non-HTTP schemes (`javascript:`, `data:`) and reserved routes are blocked, and unauthorized link/analytics access returns HTTP `403`.
+- **Frontend Route Code-Splitting**: All React pages load dynamically via `React.lazy` + Rollup `manualChunks` so Vercel bundles stay lean and build with zero chunk-size warnings.
+
+---
+
 ## 🗄️ Database Structure (Entity Relationships)
 
 ```mermaid
