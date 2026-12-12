@@ -50,4 +50,16 @@ class QrCodeServiceTest {
         assertNotEquals(defaultQr, customQr);
     }
 
+    @Test
+    @DisplayName("Supports 8-char ARGB hex colors and whitespace-padded lowercase hex")
+    void supports8CharArgbHexColors() throws IOException {
+        String qr = qrCodeService.generateQrCodeBase64(
+                "https://trimrr.io/argb", 200, 200, "  #ff112233  ", "#80FFFFFF", "M"
+        );
+        BufferedImage img = decodePng(qr);
+        assertEquals(200, img.getWidth());
+        assertEquals(200, img.getHeight());
+        assertEquals("#ff112233", qrCodeService.normalizeHexColor("  #ff112233  ", "#0F172A"));
+    }
+
 }
