@@ -130,7 +130,6 @@ const LinkPage = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Link Metadata & QR Card */}
         <div className="lg:col-span-5 flex flex-col gap-6 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
