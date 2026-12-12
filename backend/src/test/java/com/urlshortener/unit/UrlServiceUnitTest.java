@@ -168,4 +168,24 @@ class UrlServiceUnitTest {
         verify(urlRepository, never()).save(any());
     }
 
+    @Test
+    @DisplayName("updateUrl enforces ownership with ForbiddenException and ResourceNotFoundException")
+    void updateUrlEnforcesOwnership() {
+        Url existing = Url.builder()
+                .id(55L)
+                .title("Owner Link")
+                .originalUrl("https://example.com")
+                .shortUrl("own055")
+                .user(owner)
+                .build();
+
+        when(urlRepository.findById(55L)).thenReturn(Optional.of(existing));
+        when(urlRepository.findById(999L)).thenReturn(Optional.empty());
+
+        UrlUpdateRequest update = UrlUpdateRequest.builder().title("Hijack").build();
+        assertThrows(ForbiddenException.class, () -> urlService.updateUrl(55L, update, stranger.getId()));
+        assertThrows(ResourceNotFoundException.class, () -> urlService.updateUrl(999L, update, owner.getId()));
+        verify(urlRepository, never()).save(any());
+    }
+
 }
