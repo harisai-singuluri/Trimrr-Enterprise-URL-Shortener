@@ -33,8 +33,19 @@ public class JwtTokenProvider {
 
     public JwtTokenProvider(
             @Value("${app.jwt.secret}") String jwtSecret,
-            @Value("${app.jwt.expiration-ms}") int jwtExpirationInMs) {
-        this.jwtSecretKey = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+            @Value("${app.jwt.expiration-ms}") long jwtExpirationInMs) {
+        if (!StringUtils.hasText(jwtSecret)) {
+            throw new IllegalArgumentException("JWT secret must not be blank");
+        }
+        byte[] secretBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
+        if (secretBytes.length < MIN_SECRET_BYTES) {
+            throw new IllegalArgumentException("JWT secret must be at least 32 bytes for HS256");
+        }
+        if (jwtExpirationInMs <= 0) {
+            throw new IllegalArgumentException("JWT expiration must be greater than zero");
+        }
+        this.jwtSecretKey = Keys.hmacShaKeyFor(secretBytes);
+        this.jwtParser = Jwts.parserBuilder().setSigningKey(this.jwtSecretKey).build();
         this.jwtExpirationInMs = jwtExpirationInMs;
     }
 
