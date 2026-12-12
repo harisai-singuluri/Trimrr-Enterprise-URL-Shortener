@@ -288,7 +288,6 @@ const LinkPage = () => {
           </div>
         </div>
 
-        {/* Right Column: Detailed Analytics */}
         <div className="lg:col-span-7 flex flex-col gap-6">
           <Card className="border border-slate-200/90 bg-white shadow-xs rounded-2xl">
             <CardHeader className="flex flex-row items-center justify-between pb-3 border-b border-slate-100">
