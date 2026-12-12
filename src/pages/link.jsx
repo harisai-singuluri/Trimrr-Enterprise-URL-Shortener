@@ -212,7 +212,6 @@ const LinkPage = () => {
             )}
           </div>
 
-          {/* Branded QR Code Box */}
           <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col items-center">
             <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
               <QrCode className="w-3.5 h-3.5 text-indigo-600" />
