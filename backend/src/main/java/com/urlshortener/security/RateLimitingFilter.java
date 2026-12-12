@@ -76,6 +76,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     private final AtomicInteger requestTick = new AtomicInteger(0);
     private final AtomicBoolean cleanupRunning = new AtomicBoolean(false);
     private final ObjectMapper objectMapper;
+    private final Clock clock;
 
     public RateLimitingFilter(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
