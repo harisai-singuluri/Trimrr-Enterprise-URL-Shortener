@@ -75,4 +75,34 @@ describe("apiClient & resolveAssetUrl", () => {
     );
   });
 
+  it("attaches Bearer token, serializes JSON body, and leaves FormData headers untouched", async () => {
+    const { apiClient } = await loadApiClientWithEnv({});
+    localStorage.setItem("token", "jwt-token-123");
+
+    const calls = [];
+    globalThis.fetch = async (url, options) => {
+      calls.push({ url, options });
+      return new Response(JSON.stringify({ saved: true }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    };
+
+    const jsonRes = await apiClient("/urls", {
+      method: "POST",
+      body: { title: "Docs" },
+    });
+    assert.deepEqual(jsonRes, { saved: true });
+    assert.equal(calls[0].url, "/api/urls");
+    assert.equal(calls[0].options.headers["Authorization"], "Bearer jwt-token-123");
+    assert.equal(calls[0].options.headers["Content-Type"], "application/json");
+    assert.equal(calls[0].options.body, JSON.stringify({ title: "Docs" }));
+
+    const formData = new FormData();
+    formData.append("name", "Alice");
+    await apiClient("/auth/register", { method: "POST", body: formData });
+    assert.equal(calls[1].options.headers["Content-Type"], undefined);
+    assert.ok(calls[1].options.body instanceof FormData);
+  });
+
 });
