@@ -111,10 +111,12 @@ describe("apiUrls", () => {
     assert.equal(single.is_expired, true);
   });
 
-  it("getLongUrl resolves public link metadata", async () => {
+  it("getLongUrl resolves public link metadata with no-store caching", async () => {
     let calledUrl;
-    globalThis.fetch = async (url) => {
+    let calledOptions;
+    globalThis.fetch = async (url, options) => {
       calledUrl = url;
+      calledOptions = options;
       return new Response(
         JSON.stringify({
           id: 9,
@@ -130,6 +132,7 @@ describe("apiUrls", () => {
 
     const resolved = await getLongUrl("my-code");
     assert.equal(calledUrl, "/api/urls/resolve/my-code");
+    assert.equal(calledOptions.cache, "no-store");
     assert.deepEqual(resolved, {
       id: 9,
       original_url: "https://example.com/target",
