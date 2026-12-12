@@ -226,4 +226,41 @@ class RedirectAndAnalyticsIntegrationTest {
                 .andExpect(header().string("Location", normalizedFrontendUrl + "/unlock/" + code));
     }
 
+    @Test
+    @DisplayName("GET /r/{code} redirects paused or expired links to frontendUrl/?error=...")
+    void redirectPausedAndExpiredLinksGoToFrontendError() throws Exception {
+        AuthSession owner = registerAndLogin("inactive-redirect");
+
+        // Paused link
+        JsonNode pausedLink = createUrl(owner.jwt(), "Paused Link", "https://example.com/paused", null, null);
+        long pausedId = pausedLink.get("id").asLong();
+        String pausedCode = pausedLink.get("shortUrl").asText();
+
+        mockMvc.perform(put("/api/urls/" + pausedId + "/status?isActive=false")
+                        .header("Authorization", "Bearer " + owner.jwt()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/r/" + pausedCode))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", startsWith(normalizedFrontendUrl + "/?error=")));
+
+        // Expired link
+        User ownerEntity = userRepository.findById(owner.userId()).orElseThrow();
+        String expiredCode = "exp" + UUID.randomUUID().toString().substring(0, 5);
+        urlRepository.save(Url.builder()
+                .title("Expired Redirect")
+                .originalUrl("https://example.com/expired")
+                .shortUrl(expiredCode)
+                .expiresAt(LocalDateTime.now(ZoneOffset.UTC).minusMinutes(10))
+                .user(ownerEntity)
+                .isActive(true)
+                .clickCount(0)
+                .build());
+        urlCacheService.evict(expiredCode, null);
+
+        mockMvc.perform(get("/r/" + expiredCode))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", startsWith(normalizedFrontendUrl + "/?error=")));
+    }
+
 }
