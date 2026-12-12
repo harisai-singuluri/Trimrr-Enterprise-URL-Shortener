@@ -157,4 +157,61 @@ class RedirectAndAnalyticsIntegrationTest {
         return clicks;
     }
 
+    @Test
+    @DisplayName("GET /r/{code} returns 302, parses Windows/Chrome, iOS/Safari, Android/mobile UAs, inserts 1 async Click, and increments clickCount by 1")
+    void redirectParsesUserAgentsAndRecordsSingleAsyncClick() throws Exception {
+        AuthSession owner = registerAndLogin("ua-owner");
+
+        // 1. Windows / Chrome
+        JsonNode winLink = createUrl(owner.jwt(), "Windows Target", "https://example.com/win", null, null);
+        long winId = winLink.get("id").asLong();
+        String winCode = winLink.get("shortUrl").asText();
+
+        mockMvc.perform(get("/r/" + winCode)
+                        .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36")
+                        .header("Referer", "https://news.ycombinator.com/"))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "https://example.com/win"));
+
+        List<Click> winClicks = awaitClicks(winId, 1);
+        assertEquals(1, winClicks.size());
+        assertEquals("Windows", winClicks.get(0).getOs());
+        assertEquals("Chrome", winClicks.get(0).getBrowser());
+        assertEquals("desktop", winClicks.get(0).getDevice());
+        assertEquals(1, urlRepository.findById(winId).orElseThrow().getClickCount());
+
+        // 2. iOS / Safari
+        JsonNode iosLink = createUrl(owner.jwt(), "iOS Target", "https://example.com/ios", null, null);
+        long iosId = iosLink.get("id").asLong();
+        String iosCode = iosLink.get("shortUrl").asText();
+
+        mockMvc.perform(get("/r/" + iosCode)
+                        .header("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "https://example.com/ios"));
+
+        List<Click> iosClicks = awaitClicks(iosId, 1);
+        assertEquals(1, iosClicks.size());
+        assertEquals("iOS", iosClicks.get(0).getOs());
+        assertEquals("Safari", iosClicks.get(0).getBrowser());
+        assertEquals("mobile", iosClicks.get(0).getDevice());
+        assertEquals(1, urlRepository.findById(iosId).orElseThrow().getClickCount());
+
+        // 3. Android / mobile
+        JsonNode androidLink = createUrl(owner.jwt(), "Android Target", "https://example.com/android", null, null);
+        long androidId = androidLink.get("id").asLong();
+        String androidCode = androidLink.get("shortUrl").asText();
+
+        mockMvc.perform(get("/r/" + androidCode)
+                        .header("User-Agent", "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36"))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "https://example.com/android"));
+
+        List<Click> androidClicks = awaitClicks(androidId, 1);
+        assertEquals(1, androidClicks.size());
+        assertEquals("Android", androidClicks.get(0).getOs());
+        assertEquals("mobile", androidClicks.get(0).getDevice());
+        assertEquals(1, urlRepository.findById(androidId).orElseThrow().getClickCount());
+    }
+
 }
