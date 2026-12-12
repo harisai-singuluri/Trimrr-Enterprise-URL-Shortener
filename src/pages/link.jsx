@@ -19,6 +19,8 @@ import {
   BarChart2,
   ArrowLeft,
   QrCode,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import {useEffect, useState} from "react";
 import {useNavigate, useParams, Link} from "react-router-dom";
