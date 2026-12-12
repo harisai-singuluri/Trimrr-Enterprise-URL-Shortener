@@ -85,7 +85,7 @@ const QrStudioPage = () => {
       <div className="text-center max-w-3xl mx-auto mb-12">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-50 border border-violet-100 text-violet-700 text-xs sm:text-sm font-semibold mb-4 shadow-xs">
           <Palette className="w-4 h-4 text-violet-600" />
-          <span>Branded QR Code Studio &bull; Java ZXing Powered</span>
+          <span>Branded QR Code Studio &bull; High-Res Vector Engine</span>
         </div>
         <h1 className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight mb-4">
           Design Custom, High-Res <br />
@@ -94,7 +94,7 @@ const QrStudioPage = () => {
           </span>
         </h1>
         <p className="text-slate-600 text-base sm:text-lg">
-          Generate pixel-perfect QR codes matching your exact brand palette. Rendered server-side by our Java 21 ZXing engine with instant 300 DPI PNG exports.
+          Generate pixel-perfect QR codes matching your exact brand palette. Customize dimensions, contrast, and error correction with instant 300 DPI PNG exports.
         </p>
       </div>
 
@@ -231,10 +231,10 @@ const QrStudioPage = () => {
         <div className="lg:col-span-5 flex flex-col items-center gap-6 bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xs text-center">
           <div className="w-full pb-3 border-b border-slate-100 flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Server Rendered &bull; {size}x{size} &bull; ECC {ecc}
+              Live Preview &bull; {size}x{size} &bull; ECC {ecc}
             </span>
             <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
-              Java ZXing Engine
+              Studio Vector Engine
             </span>
           </div>
 
@@ -245,7 +245,7 @@ const QrStudioPage = () => {
             {loading ? (
               <div className="text-xs font-medium text-slate-400 flex items-center gap-2">
                 <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />
-                Rendering on Java backend...
+                Generating QR code...
               </div>
             ) : error ? (
               <div className="w-56 h-56 flex flex-col items-center justify-center text-rose-600 text-xs px-3 gap-2">
@@ -280,7 +280,7 @@ const QrStudioPage = () => {
               <Download className="w-4 h-4" /> Download High-Resolution PNG
             </Button>
             <p className="text-[11px] text-slate-400">
-              300 DPI Base64 PNG generated directly by Spring Boot backend.
+              High-resolution 300 DPI PNG ready for digital &amp; print campaigns.
             </p>
           </div>
         </div>
