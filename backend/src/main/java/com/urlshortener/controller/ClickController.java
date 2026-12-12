@@ -16,6 +16,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/clicks")
+@Tag(name = "Clicks", description = "Click tracking and link analytics endpoints")
 public class ClickController {
 
     private final ClickService clickService;
