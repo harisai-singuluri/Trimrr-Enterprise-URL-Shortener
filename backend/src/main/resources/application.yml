@@ -1,5 +1,16 @@
 server:
   port: ${PORT:8080}
+  shutdown: graceful
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain,text/css,application/javascript
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 20
+    accept-count: 1000
+    max-connections: 10000
 
 spring:
   application:
@@ -12,7 +23,14 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:sa}
     password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.h2.Driver}
+    hikari:
+      maximum-pool-size: 30
+      minimum-idle: 10
+      connection-timeout: 5000
+      idle-timeout: 300000
+      max-lifetime: 1800000
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: update
     show-sql: false
@@ -28,9 +46,9 @@ spring:
 # JWT Configurations
 app:
   jwt:
-    secret: 9a4f2c8d3b7a1e5f8g0h2i4j6k8l0m2n4o6p8q0r2s4t6u8v0w2x4y6z8A0B2C4D
-    expiration-ms: 86400000 # 1 day in milliseconds
-    refresh-expiration-ms: 604800000 # 7 days in milliseconds
+    secret: ${JWT_SECRET:9a4f2c8d3b7a1e5f8g0h2i4j6k8l0m2n4o6p8q0r2s4t6u8v0w2x4y6z8A0B2C4D}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000} # 1 day in milliseconds
+    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000} # 7 days in milliseconds
   upload:
     dir: uploads
   frontend-url: ${FRONTEND_URL:https://trimrr-urlshortner.vercel.app}
