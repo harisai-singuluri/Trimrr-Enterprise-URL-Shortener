@@ -42,4 +42,9 @@ describe("date-utils", () => {
     assert.equal(formatted, expectedLocal);
   });
 
+  it("getLocalTimeZone returns a non-empty timezone string", () => {
+    const tz = getLocalTimeZone();
+    assert.equal(typeof tz, "string");
+    assert.ok(tz.length > 0);
+  });
 });
