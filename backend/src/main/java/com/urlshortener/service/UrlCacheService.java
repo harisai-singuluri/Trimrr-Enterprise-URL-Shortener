@@ -4,6 +4,8 @@ import com.urlshortener.entity.Url;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -150,7 +152,7 @@ public class UrlCacheService {
             if (cache.size() >= MAX_ENTRIES) {
                 int targetRemovals = Math.max(1, MAX_ENTRIES / 10);
                 cache.entrySet().stream()
-                        .sorted((a, b) -> Long.compare(a.getValue().lastAccessNanos, b.getValue().lastAccessNanos))
+                        .sorted(Comparator.comparingLong(e -> e.getValue().lastAccessNanos))
                         .limit(targetRemovals)
                         .map(java.util.Map.Entry::getKey)
                         .forEach(cache::remove);
