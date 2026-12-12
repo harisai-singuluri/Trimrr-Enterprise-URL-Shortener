@@ -28,4 +28,14 @@ class FlexibleDateTimeCodecTest {
         objectMapper.registerModule(module);
     }
 
+    @Test
+    @DisplayName("Deserializes UTC 'Z' ISO-8601 strings to UTC LocalDateTime")
+    void deserializesUtcZStrings() throws Exception {
+        LocalDateTime withMillis = objectMapper.readValue("\"2026-12-12T09:30:00.000Z\"", LocalDateTime.class);
+        assertEquals(LocalDateTime.of(2026, 12, 12, 9, 30, 0), withMillis);
+
+        LocalDateTime withoutMillis = objectMapper.readValue("\"2026-12-12T09:30:00Z\"", LocalDateTime.class);
+        assertEquals(LocalDateTime.of(2026, 12, 12, 9, 30, 0), withoutMillis);
+    }
+
 }
