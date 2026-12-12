@@ -37,6 +37,7 @@ public class UrlRequest {
     @Max(value = 1_000_000, message = "Click limit must not exceed 1,000,000")
     private Integer maxClicks;
 
+    @Size(max = 10, message = "QR foreground color must not exceed 10 characters")
     private String qrForegroundColor;
 
     private String qrBackgroundColor;
