@@ -32,14 +32,10 @@ const LinkCard = ({url: initialUrl, fetchUrls}) => {
   const {loading: loadingToggle, fn: fnToggle} = useFetch(toggleUrlStatus);
 
   const handleToggleStatus = async () => {
-    try {
-      const newStatus = !url.is_active;
-      const res = await fnToggle({id: url.id, isActive: newStatus});
-      if (res) {
-        setUrl({ ...url, is_active: newStatus });
-      }
-    } catch (err) {
-      console.error("Failed to toggle status:", err);
+    const newStatus = !url.is_active;
+    const res = await fnToggle({id: url.id, isActive: newStatus});
+    if (res) {
+      setUrl(res);
     }
   };
 
