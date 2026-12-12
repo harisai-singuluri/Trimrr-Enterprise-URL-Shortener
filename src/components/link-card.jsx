@@ -4,11 +4,15 @@ import {Button} from "./ui/button";
 import useFetch from "@/hooks/use-fetch";
 import {deleteUrl, toggleUrlStatus} from "@/db/apiUrls";
 import {BeatLoader} from "react-spinners";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 
 const LinkCard = ({url: initialUrl, fetchUrls}) => {
   const [url, setUrl] = useState(initialUrl);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setUrl(initialUrl);
+  }, [initialUrl]);
 
   const downloadImage = () => {
     const imageUrl = url?.qr;
