@@ -357,6 +357,17 @@ public class UrlService {
         return code.toString();
     }
 
+    private String buildQrTargetUrl(Url url) {
+        String code = (url.getCustomUrl() != null && !url.getCustomUrl().isBlank())
+                ? url.getCustomUrl()
+                : url.getShortUrl();
+        return buildQrTargetUrl(code);
+    }
+
+    private String buildQrTargetUrl(String code) {
+        return getBaseFrontendUrl() + "/" + code;
+    }
+
     private String getBaseFrontendUrl() {
         String baseUrl = (frontendUrl != null && !frontendUrl.isBlank())
                 ? frontendUrl.trim()
