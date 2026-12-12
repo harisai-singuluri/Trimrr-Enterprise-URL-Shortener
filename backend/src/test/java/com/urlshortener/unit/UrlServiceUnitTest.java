@@ -323,4 +323,31 @@ class UrlServiceUnitTest {
         verify(urlRepository).deactivateUrl(91L);
     }
 
+    @Test
+    @DisplayName("verifyPasswordAndResolve blocks wrong password without consuming click")
+    void verifyPasswordAndResolveBlocksWrongPassword() {
+        Url protectedUrl = Url.builder()
+                .id(92L)
+                .originalUrl("https://example.com/secret")
+                .shortUrl("sec92")
+                .password("$2a$encoded")
+                .maxClicks(1)
+                .clickCount(0)
+                .isActive(true)
+                .build();
+
+        when(urlCacheService.get("sec92")).thenReturn(Optional.of(protectedUrl));
+        when(passwordEncoder.matches("wrong", "$2a$encoded")).thenReturn(false);
+
+        assertThrows(BadRequestException.class, () -> urlService.verifyPasswordAndResolve("sec92", "wrong"));
+        verify(urlRepository, never()).claimBurnerClickAtomic(anyLong());
+
+        when(passwordEncoder.matches("right", "$2a$encoded")).thenReturn(true);
+        when(urlRepository.claimBurnerClickAtomic(92L)).thenReturn(1);
+
+        Url unlocked = urlService.verifyPasswordAndResolve("sec92", "right");
+        assertEquals(1, unlocked.getClickCount());
+        assertFalse(unlocked.getIsActive());
+        verify(urlCacheService).evict("sec92", null);
+    }
 }
