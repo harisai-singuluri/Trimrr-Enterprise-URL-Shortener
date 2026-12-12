@@ -28,7 +28,8 @@ public class JwtTokenProvider {
     private static final int MIN_SECRET_BYTES = 32;
 
     private final Key jwtSecretKey;
-    private final int jwtExpirationInMs;
+    private final JwtParser jwtParser;
+    private final long jwtExpirationInMs;
 
     public JwtTokenProvider(
             @Value("${app.jwt.secret}") String jwtSecret,
