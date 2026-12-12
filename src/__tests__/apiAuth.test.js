@@ -112,4 +112,33 @@ describe("apiAuth", () => {
     assert.equal(localStorage.getItem("token"), "bob-jwt");
   });
 
+  it("getCurrentUser returns null without token, refreshes valid user, and clears stale token on failure", async () => {
+    assert.equal(await getCurrentUser(), null);
+
+    localStorage.setItem("token", "valid-jwt");
+    globalThis.fetch = async (url) => {
+      assert.equal(url, "/api/auth/me");
+      return new Response(
+        JSON.stringify({ id: 3, email: "me@trimrr.io", name: "Me", profilePic: "/uploads/me.png" }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      );
+    };
+
+    const me = await getCurrentUser();
+    assert.equal(me.name, "Me");
+    assert.equal(me.user_metadata.profile_pic, "/uploads/me.png");
+
+    console.error = () => {};
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ message: "Expired" }), {
+        status: 401,
+        headers: { "content-type": "application/json" },
+      });
+
+    const failed = await getCurrentUser();
+    assert.equal(failed, null);
+    assert.equal(localStorage.getItem("token"), null);
+    assert.equal(localStorage.getItem("user"), null);
+  });
+
 });
