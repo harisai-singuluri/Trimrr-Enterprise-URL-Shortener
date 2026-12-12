@@ -33,23 +33,7 @@ export async function getUrl({id}) {
     method: "GET",
   });
 
-  return {
-    id: url.id,
-    title: url.title,
-    original_url: url.originalUrl,
-    short_url: url.shortUrl,
-    custom_url: url.customUrl,
-    qr: url.qrCode,
-    qr_fg_color: url.qrForegroundColor || "#0F172A",
-    qr_bg_color: url.qrBackgroundColor || "#FFFFFF",
-    expires_at: url.expiresAt,
-    is_active: url.isActive,
-    click_count: url.clickCount,
-    max_clicks: url.maxClicks,
-    has_password: url.hasPassword,
-    is_expired: url.isExpired,
-    created_at: url.createdAt,
-  };
+  return mapUrlResponse(url);
 }
 
 export async function getLongUrl(id) {
