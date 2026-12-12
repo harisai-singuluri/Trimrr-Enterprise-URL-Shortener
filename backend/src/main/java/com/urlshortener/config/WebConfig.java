@@ -22,6 +22,6 @@ public class WebConfig implements WebMvcConfigurer {
             location += "/";
         }
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:" + absolutePath + "/");
+                .addResourceLocations(location);
     }
 }
