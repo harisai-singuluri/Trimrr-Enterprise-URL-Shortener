@@ -30,6 +30,8 @@ const QrStudioPage = () => {
   const [text, setText] = useState("https://github.com");
   const [fgColor, setFgColor] = useState("#4F46E5");
   const [bgColor, setBgColor] = useState("#FFFFFF");
+  const [size, setSize] = useState(350);
+  const [ecc, setEcc] = useState("M");
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
