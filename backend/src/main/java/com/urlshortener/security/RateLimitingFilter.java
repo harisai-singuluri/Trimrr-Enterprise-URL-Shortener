@@ -32,6 +32,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     private static final int PUBLIC_REDIRECT_LIMIT = 10_000;
     private static final int DEFAULT_API_LIMIT = 600;
     private static final int MAX_TRACKED_KEYS = 100_000;
+    private static final int MAX_IP_TOKEN_LENGTH = 64;
 
     private enum Tier {
         AUTH_UNLOCK(AUTH_UNLOCK_LIMIT),
