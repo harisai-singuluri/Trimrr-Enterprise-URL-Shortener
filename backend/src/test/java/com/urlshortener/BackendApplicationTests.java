@@ -94,6 +94,8 @@ class BackendApplicationTests {
 
     @BeforeEach
     void setUp() {
+        rateLimitingFilter.reset();
+
         testUser = userRepository.findByEmail("tester@enterprise.com")
                 .orElseGet(() -> userRepository.save(User.builder()
                         .name("Test Engineer")
