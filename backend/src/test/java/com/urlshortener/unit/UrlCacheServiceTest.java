@@ -56,4 +56,23 @@ class UrlCacheServiceTest {
         assertEquals(3, byCustom.get().getClickCount());
     }
 
+    @Test
+    @DisplayName("Handles null and blank inputs gracefully")
+    void handlesNullAndBlankInputs() {
+        assertTrue(cacheService.get(null).isEmpty());
+        assertTrue(cacheService.get("").isEmpty());
+        assertTrue(cacheService.get("   ").isEmpty());
+
+        cacheService.put(null);
+        cacheService.put(Url.builder().shortUrl(null).originalUrl("https://a.com").build());
+        cacheService.put(Url.builder().shortUrl("   ").originalUrl("https://a.com").build());
+
+        Map<?, ?> rawMap = (Map<?, ?>) ReflectionTestUtils.getField(cacheService, "cache");
+        assertNotNull(rawMap);
+        assertTrue(rawMap.isEmpty());
+
+        assertDoesNotThrow(() -> cacheService.evict(null, null));
+        assertDoesNotThrow(() -> cacheService.evict("", "  "));
+    }
+
 }
