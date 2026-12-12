@@ -39,4 +39,21 @@ class UrlCacheServiceTest {
                 .build();
     }
 
+    @Test
+    @DisplayName("Stores and retrieves URL by both shortUrl and customUrl")
+    void putAndGetByShortAndCustomUrl() {
+        Url url = sampleUrl("abc123", "my-docs");
+        cacheService.put(url);
+
+        Optional<Url> byShort = cacheService.get("abc123");
+        Optional<Url> byCustom = cacheService.get("my-docs");
+
+        assertTrue(byShort.isPresent());
+        assertTrue(byCustom.isPresent());
+        assertEquals(42L, byShort.get().getId());
+        assertEquals("https://example.com/docs", byCustom.get().getOriginalUrl());
+        assertEquals(10, byCustom.get().getMaxClicks());
+        assertEquals(3, byCustom.get().getClickCount());
+    }
+
 }
