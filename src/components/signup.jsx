@@ -43,14 +43,22 @@ const Signup = () => {
   const {fetchUser} = UrlState();
 
   useEffect(() => {
-    if (error === null && data) {
-      fetchUser();
-      navigate(
-        longLink
-          ? `/dashboard?createNew=${encodeURIComponent(longLink)}`
-          : "/dashboard"
-      );
-    }
+    let active = true;
+    const syncAndRedirect = async () => {
+      if (error === null && data) {
+        await fetchUser();
+        if (!active) return;
+        navigate(
+          longLink
+            ? `/dashboard?createNew=${encodeURIComponent(longLink)}`
+            : "/dashboard"
+        );
+      }
+    };
+    syncAndRedirect();
+    return () => {
+      active = false;
+    };
   }, [error, data, fetchUser, navigate, longLink]);
 
   const handleSignup = async () => {
