@@ -51,3 +51,5 @@ app:
   upload:
     dir: uploads
   frontend-url: ${FRONTEND_URL:https://trimrr-urlshortner.vercel.app}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*,https://*.vercel.app,https://*.onrender.com}
