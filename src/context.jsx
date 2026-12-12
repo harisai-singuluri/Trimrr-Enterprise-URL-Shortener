@@ -8,7 +8,15 @@ const UrlProvider = ({children}) => {
   const {data: user, loading, fn: runFetchUser} = useFetch(getCurrentUser);
   const [authReady, setAuthReady] = useState(false);
 
-  const isAuthenticated = user?.role === "authenticated";
+  const isAuthenticated = Boolean(user && user.role === "authenticated");
+
+  const fetchUser = useCallback(async () => {
+    try {
+      return await runFetchUser();
+    } finally {
+      setAuthReady(true);
+    }
+  }, [runFetchUser]);
 
   useEffect(() => {
     fetchUser();
