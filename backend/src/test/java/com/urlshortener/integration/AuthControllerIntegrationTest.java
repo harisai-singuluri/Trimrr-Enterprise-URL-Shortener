@@ -177,4 +177,50 @@ class AuthControllerIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Email is already registered!"));
     }
 
+    @Test
+    @DisplayName("POST /api/auth/login succeeds with uppercase/whitespace email and returns 401 JSON on wrong password")
+    void loginWithNormalizedEmailAndWrongPasswordHandling() throws Exception {
+        String unique = UUID.randomUUID().toString().substring(0, 8);
+        String email = "login.user." + unique + "@example.com";
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Login Tester",
+                                  "email": "%s",
+                                  "password": "CorrectPassword99"
+                                }
+                                """.formatted(email)))
+                .andExpect(status().isOk());
+
+        // Login with uppercase and surrounding whitespace succeeds
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "  %s  ",
+                                  "password": "CorrectPassword99"
+                                }
+                                """.formatted(email.toUpperCase())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isString())
+                .andExpect(jsonPath("$.user.email").value(email))
+                .andExpect(jsonPath("$.user.name").value("Login Tester"));
+
+        // Wrong password returns HTTP 401 JSON
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "password": "WrongPassword11"
+                                }
+                                """.formatted(email)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.message").isString());
+    }
+
 }
