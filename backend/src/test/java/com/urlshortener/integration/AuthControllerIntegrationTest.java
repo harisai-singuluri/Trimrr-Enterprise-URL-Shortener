@@ -144,4 +144,37 @@ class AuthControllerIntegrationTest {
                 .andExpect(jsonPath("$.message", containsString("Unsupported image format")));
     }
 
+    @Test
+    @DisplayName("POST /api/auth/register rejects case-insensitive duplicate email with HTTP 400")
+    void registerRejectsCaseInsensitiveDuplicateEmail() throws Exception {
+        String unique = UUID.randomUUID().toString().substring(0, 8);
+        String email = "DupCheck." + unique + "@Enterprise.com";
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "First Account",
+                                  "email": "%s",
+                                  "password": "password123"
+                                }
+                                """.formatted(email)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(email.toLowerCase()));
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Duplicate Account",
+                                  "email": "  %s  ",
+                                  "password": "password123"
+                                }
+                                """.formatted(email.toUpperCase())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Email is already registered!"));
+    }
+
 }
