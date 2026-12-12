@@ -147,4 +147,25 @@ class UrlServiceUnitTest {
         verify(urlRepository, never()).save(any());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "javascript:alert(1)",
+            "JaVaScRiPt:alert(document.cookie)",
+            "data:text/html,<script>alert(1)</script>",
+            "vbscript:msgbox(1)",
+            "file:///etc/passwd",
+            "https://example.com/\nheader-injection",
+            "   "
+    })
+    @DisplayName("createUrl rejects javascript:, data:, vbscript:, file:, control chars, and blank URLs")
+    void createUrlRejectsDangerousProtocols(String dangerousUrl) {
+        UrlRequest request = UrlRequest.builder()
+                .title("Dangerous")
+                .originalUrl(dangerousUrl)
+                .build();
+
+        assertThrows(BadRequestException.class, () -> urlService.createUrl(request, owner));
+        verify(urlRepository, never()).save(any());
+    }
+
 }
