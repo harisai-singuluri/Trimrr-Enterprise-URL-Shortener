@@ -84,7 +84,7 @@ public class UrlController {
             @PathVariable("id") Long id,
             @RequestParam("isActive") Boolean isActive,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        UrlResponse response = urlService.toggleUrlStatus(id, isActive, userDetails.getId());
+        UrlResponse response = urlService.toggleUrlStatus(id, isActive, requireUser(userDetails).getId());
         return ResponseEntity.ok(response);
     }
 
