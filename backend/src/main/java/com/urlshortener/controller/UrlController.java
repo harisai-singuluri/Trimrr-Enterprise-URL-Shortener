@@ -109,7 +109,6 @@ public class UrlController {
                 .build());
     }
 
-    // Public endpoint to generate live branded QR codes powered by ZXing Java Engine
     @GetMapping("/preview-qr")
     public ResponseEntity<java.util.Map<String, String>> previewQr(
             @RequestParam("text") String text,
