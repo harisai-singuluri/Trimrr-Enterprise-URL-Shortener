@@ -1,8 +1,8 @@
 package com.urlshortener.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
-import org.hibernate.validator.constraints.URL;
 
 import java.time.LocalDateTime;
 
@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 public class UrlRequest {
 
     @NotBlank(message = "Original URL is required")
-    @URL(message = "Please provide a valid original URL")
     private String originalUrl;
 
     @NotBlank(message = "Title is required")
@@ -22,6 +21,7 @@ public class UrlRequest {
 
     private String customUrl;
 
+    @JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
     private LocalDateTime expiresAt;
 
     private String password;

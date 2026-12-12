@@ -1,5 +1,6 @@
 package com.urlshortener.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -18,6 +19,7 @@ public class UrlResponse {
     private String qrCode;
     private String qrForegroundColor;
     private String qrBackgroundColor;
+    @JsonSerialize(using = UtcLocalDateTimeSerializer.class)
     private LocalDateTime expiresAt;
     private Boolean isActive;
     private Integer clickCount;
