@@ -29,7 +29,7 @@ public class QrCodeService {
     private static final String DEFAULT_ECC = "M";
 
     public String generateQrCodeBase64(String text, int width, int height) {
-        return generateQrCodeBase64(text, width, height, "#0F172A", "#FFFFFF");
+        return generateQrCodeBase64(text, width, height, DEFAULT_FG_COLOR, DEFAULT_BG_COLOR, DEFAULT_ECC);
     }
 
     public String generateQrCodeBase64(String text, int width, int height, String foregroundHex, String backgroundHex) {
