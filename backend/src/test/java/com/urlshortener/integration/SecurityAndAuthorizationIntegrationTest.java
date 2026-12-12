@@ -105,4 +105,25 @@ class SecurityAndAuthorizationIntegrationTest {
                 .header("X-Forwarded-For", clientIp));
     }
 
+    @ParameterizedTest(name = "Multipart register rejects {3}")
+    @CsvSource({
+            "Valid User, valid.shortpass@example.com, 12345, Password must be between 6 and 200 characters",
+            "Valid User, not-an-email, StrongPass123, Email should be valid",
+            "A, short.name@example.com, StrongPass123, Name must be between 2 and 50 characters"
+    })
+    @DisplayName("Multipart POST /api/auth/register rejects short password, invalid email, and short name with 400 JSON")
+    void multipartRegisterRejectsInvalidFields(String name, String email, String password, String expectedMessage)
+            throws Exception {
+        mockMvc.perform(multipart("/api/auth/register")
+                        .param("name", name)
+                        .param("email", email)
+                        .param("password", password)
+                        .header("X-Forwarded-For", clientIp))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message", containsString(expectedMessage)));
+    }
+
 }
