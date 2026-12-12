@@ -46,7 +46,7 @@ public class UrlController {
     @Operation(summary = "List all shortened URLs owned by the authenticated user")
     public ResponseEntity<List<UrlResponse>> getUserUrls(
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        List<UrlResponse> responses = urlService.getUserUrls(userDetails.getId());
+        List<UrlResponse> responses = urlService.getUserUrls(requireUser(userDetails).getId());
         return ResponseEntity.ok(responses);
     }
 
