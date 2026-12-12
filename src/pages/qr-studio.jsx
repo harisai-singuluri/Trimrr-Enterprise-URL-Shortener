@@ -68,7 +68,7 @@ const QrStudioPage = () => {
     if (!qrDataUrl) return;
     const anchor = document.createElement("a");
     anchor.href = qrDataUrl;
-    anchor.download = "branded-qr-code.png";
+    anchor.download = `branded-qr-${size}px.png`;
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
