@@ -65,7 +65,10 @@ public class QrCodeService {
             QRCodeWriter qrCodeWriter = new QRCodeWriter();
             BitMatrix bitMatrix = qrCodeWriter.encode(text, BarcodeFormat.QR_CODE, clampedWidth, clampedHeight, hints);
 
-            MatrixToImageConfig config = new MatrixToImageConfig(fgColor, bgColor);
+            MatrixToImageConfig config = new MatrixToImageConfig(
+                    parseColor(normalizedFg, 0xFF0F172A),
+                    parseColor(normalizedBg, 0xFFFFFFFF)
+            );
 
             ByteArrayOutputStream pngOutputStream = new ByteArrayOutputStream();
             MatrixToImageWriter.writeToStream(bitMatrix, "PNG", pngOutputStream, config);
