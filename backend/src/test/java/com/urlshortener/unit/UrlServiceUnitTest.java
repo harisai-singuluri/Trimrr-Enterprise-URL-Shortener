@@ -133,4 +133,18 @@ class UrlServiceUnitTest {
         verify(qrCodeService).generateQrCodeBase64(eq("https://trimrr.test/" + response.getShortUrl()), eq(300), eq(300), eq("#0F172A"), eq("#FFFFFF"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"auth", "dashboard", "qr-studio", "DASHBOARD", "api", "unlock"})
+    @DisplayName("createUrl rejects reserved platform aliases")
+    void createUrlRejectsReservedAliases(String reserved) {
+        UrlRequest request = UrlRequest.builder()
+                .title("Reserved")
+                .originalUrl("https://example.com")
+                .customUrl(reserved)
+                .build();
+
+        assertThrows(BadRequestException.class, () -> urlService.createUrl(request, owner));
+        verify(urlRepository, never()).save(any());
+    }
+
 }
