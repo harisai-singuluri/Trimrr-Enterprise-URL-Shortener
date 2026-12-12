@@ -20,8 +20,10 @@ const useFetch = (cb, options) => {
           : await cbRef.current(optionsRef.current, ...args);
       setData(response);
       setError(null);
-    } catch (error) {
-      setError(error);
+      return response;
+    } catch (err) {
+      setError(err);
+      return null;
     } finally {
       setLoading(false);
     }
