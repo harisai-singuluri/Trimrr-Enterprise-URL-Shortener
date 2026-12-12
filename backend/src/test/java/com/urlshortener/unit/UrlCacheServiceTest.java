@@ -110,4 +110,31 @@ class UrlCacheServiceTest {
         assertTrue(cacheService.get("s2").isEmpty());
     }
 
+    @Test
+    @DisplayName("Maintains immutable snapshot isolation across put and get")
+    void immutableSnapshotIsolation() {
+        Url source = sampleUrl("iso123", "iso-alias");
+        cacheService.put(source);
+
+        // Mutating original entity after put does not affect cache
+        source.setOriginalUrl("https://mutated-source.example");
+        source.setClickCount(999);
+        source.setIsActive(false);
+
+        Url firstRead = cacheService.get("iso123").orElseThrow();
+        assertEquals("https://example.com/docs", firstRead.getOriginalUrl());
+        assertEquals(3, firstRead.getClickCount());
+        assertTrue(firstRead.getIsActive());
+
+        // Mutating returned snapshot does not affect subsequent reads
+        firstRead.setOriginalUrl("https://mutated-reader.example");
+        firstRead.setClickCount(777);
+        firstRead.setIsActive(false);
+
+        Url secondRead = cacheService.get("iso-alias").orElseThrow();
+        assertNotSame(firstRead, secondRead);
+        assertEquals("https://example.com/docs", secondRead.getOriginalUrl());
+        assertEquals(3, secondRead.getClickCount());
+        assertTrue(secondRead.getIsActive());
+    }
 }
