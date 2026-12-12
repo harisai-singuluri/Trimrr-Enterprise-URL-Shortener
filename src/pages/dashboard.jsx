@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {BarLoader} from "react-spinners";
-import {Filter, Link2, MousePointerClick, ShieldCheck, Sparkles, Search} from "lucide-react";
+import {Link2, MousePointerClick, ShieldCheck, Sparkles, Search} from "lucide-react";
 
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import {Input} from "@/components/ui/input";
@@ -28,10 +28,12 @@ const Dashboard = () => {
 
   useEffect(() => {
     fnUrls();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (urls?.length) fnClicks();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urls?.length]);
 
   const filteredUrls = urls?.filter((url) =>

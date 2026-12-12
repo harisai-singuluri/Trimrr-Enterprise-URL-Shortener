@@ -4,7 +4,7 @@ import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
 import {UrlState} from "@/context";
 import {useEffect} from "react";
 import {useNavigate, useSearchParams} from "react-router-dom";
-import {Link2, Sparkles} from "lucide-react";
+import {Link2} from "lucide-react";
 
 function Auth() {
   let [searchParams] = useSearchParams();
@@ -15,7 +15,7 @@ function Auth() {
   useEffect(() => {
     if (isAuthenticated && !loading)
       navigate(`/dashboard?${longLink ? `createNew=${longLink}` : ""}`);
-  }, [isAuthenticated, loading, navigate]);
+  }, [isAuthenticated, loading, navigate, longLink]);
 
   return (
     <div className="pt-12 pb-20 flex flex-col items-center">

@@ -1,7 +1,7 @@
-import {useState, useEffect} from "react";
+import {useCallback, useEffect, useState} from "react";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
-import {QrCode, Download, Sparkles, Copy, Check, Palette, ArrowRight, RefreshCw} from "lucide-react";
+import {Download, Copy, Check, Palette, RefreshCw} from "lucide-react";
 import {previewQr} from "@/db/apiUrls";
 
 const QR_PALETTES = [
@@ -19,29 +19,35 @@ const QrStudioPage = () => {
   const [bgColor, setBgColor] = useState("#FFFFFF");
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      generateQR();
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [text, fgColor, bgColor]);
-
-  const generateQR = async () => {
-    if (!text.trim()) return;
+  const generateQR = useCallback(async () => {
+    if (!text.trim()) {
+      setQrDataUrl("");
+      setError(null);
+      return;
+    }
     setLoading(true);
+    setError(null);
     try {
       const base64 = await previewQr({text, fgColor, bgColor});
       if (base64) {
         setQrDataUrl(base64);
       }
     } catch (err) {
-      console.error("QR generation via Java backend failed:", err);
+      setError(err?.message || "Unable to render QR preview.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [text, fgColor, bgColor]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      generateQR();
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [generateQR]);
 
   const handleDownload = () => {
     if (!qrDataUrl) return;
@@ -185,6 +191,17 @@ const QrStudioPage = () => {
               <div className="text-xs font-medium text-slate-400 flex items-center gap-2">
                 <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />
                 Rendering on Java backend...
+              </div>
+            ) : error ? (
+              <div className="w-56 h-56 flex flex-col items-center justify-center text-rose-600 text-xs px-3 gap-2">
+                <span>{error}</span>
+                <button
+                  type="button"
+                  onClick={generateQR}
+                  className="text-indigo-600 font-semibold hover:underline"
+                >
+                  Retry
+                </button>
               </div>
             ) : qrDataUrl ? (
               <img

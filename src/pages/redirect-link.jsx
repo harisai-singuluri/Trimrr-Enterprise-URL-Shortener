@@ -4,7 +4,7 @@ import useFetch from "@/hooks/use-fetch";
 import {useEffect} from "react";
 import {useParams, useNavigate, Link} from "react-router-dom";
 import {BarLoader} from "react-spinners";
-import {AlertTriangle, ShieldAlert, ArrowLeft} from "lucide-react";
+import {ShieldAlert, ArrowLeft} from "lucide-react";
 import {Button} from "@/components/ui/button";
 
 const RedirectLink = () => {
@@ -15,7 +15,8 @@ const RedirectLink = () => {
 
   useEffect(() => {
     fn();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   useEffect(() => {
     if (!loading && data) {
@@ -33,7 +34,7 @@ const RedirectLink = () => {
         originalUrl: data.original_url,
       });
     }
-  }, [loading, data]);
+  }, [loading, data, id, navigate]);
 
   if (loading) {
     return (

@@ -4,7 +4,7 @@ import {unlockUrl} from "@/db/apiUrls";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card";
-import {Lock, KeyRound, ArrowRight, ArrowLeft, ShieldCheck, Eye, EyeOff} from "lucide-react";
+import {Lock, KeyRound, ArrowRight, ArrowLeft, Eye, EyeOff} from "lucide-react";
 
 const UnlockPage = () => {
   const {id} = useParams();

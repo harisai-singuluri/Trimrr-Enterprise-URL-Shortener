@@ -10,7 +10,6 @@ import {
   Copy,
   Check,
   Download,
-  LinkIcon,
   Trash2,
   Lock,
   Flame,
@@ -19,7 +18,6 @@ import {
   BarChart2,
   ArrowLeft,
   QrCode,
-  ShieldCheck,
 } from "lucide-react";
 import {useEffect, useState} from "react";
 import {useNavigate, useParams, Link} from "react-router-dom";
@@ -48,15 +46,19 @@ const LinkPage = () => {
 
   useEffect(() => {
     fn();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   useEffect(() => {
     if (!error && loading === false) fnStats();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, error]);
 
-  if (error) {
-    navigate("/dashboard");
-  }
+  useEffect(() => {
+    if (error) {
+      navigate("/dashboard");
+    }
+  }, [error, navigate]);
 
   const downloadImage = () => {
     const imageUrl = url?.qr;
@@ -193,15 +195,22 @@ const LinkPage = () => {
               <QrCode className="w-3.5 h-3.5 text-indigo-600" />
               Dynamic Branded QR Code
             </div>
-            <img
-              src={url?.qr}
-              className="w-44 h-44 object-contain rounded-lg p-2 bg-white border border-slate-200 shadow-xs"
-              alt="QR code"
-            />
+            {url?.qr ? (
+              <img
+                src={url.qr}
+                className="w-44 h-44 object-contain rounded-lg p-2 bg-white border border-slate-200 shadow-xs"
+                alt="QR code"
+              />
+            ) : (
+              <div className="w-44 h-44 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs text-slate-400">
+                QR preview unavailable
+              </div>
+            )}
             <Button
               variant="outline"
               size="sm"
               onClick={downloadImage}
+              disabled={!url?.qr}
               className="mt-3 text-xs h-9 px-4 rounded-xl bg-white border-slate-200 hover:bg-slate-100 font-semibold text-slate-700 gap-1.5 shadow-xs"
             >
               <Download className="w-3.5 h-3.5 text-slate-500" /> Download High-Res PNG

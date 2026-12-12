@@ -1,18 +1,11 @@
 import {Link} from "react-router-dom";
 import {Button} from "@/components/ui/button";
-import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import {
   Lock,
   Flame,
   Zap,
-  QrCode,
-  ShieldCheck,
-  Cpu,
-  BarChart3,
-  Server,
   ArrowRight,
   CheckCircle2,
-  Layers,
   Sparkles,
 } from "lucide-react";
 
