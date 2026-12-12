@@ -47,6 +47,7 @@ const LinkPage = () => {
   } = useFetch(getClicksForUrl, id);
 
   const {loading: loadingDelete, fn: fnDelete} = useFetch(deleteUrl, id);
+  const {loading: loadingToggle, fn: fnToggle} = useFetch(toggleUrlStatus);
 
   useEffect(() => {
     fn();
