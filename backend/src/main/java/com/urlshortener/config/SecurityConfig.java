@@ -52,7 +52,10 @@ public class SecurityConfig {
                           JwtAuthenticationEntryPoint unauthorizedHandler,
                           JwtAccessDeniedHandler accessDeniedHandler,
                           JwtTokenProvider tokenProvider,
-                          ObjectMapper objectMapper) {
+                          ObjectMapper objectMapper,
+                          @Value("${spring.h2.console.enabled:false}") boolean h2ConsoleEnabled,
+                          @Value("${app.cors.allowed-origins:http://localhost:*,http://127.0.0.1:*,https://*.vercel.app,https://*.onrender.com}") String corsAllowedOrigins,
+                          @Value("${app.frontend-url:https://trimrr-urlshortner.vercel.app}") String frontendUrl) {
         this.userDetailsService = userDetailsService;
         this.unauthorizedHandler = unauthorizedHandler;
         this.accessDeniedHandler = accessDeniedHandler;
