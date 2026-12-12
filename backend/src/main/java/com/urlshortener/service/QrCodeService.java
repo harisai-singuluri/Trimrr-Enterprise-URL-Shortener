@@ -91,6 +91,19 @@ public class QrCodeService {
         return trimmed;
     }
 
+    private ErrorCorrectionLevel parseErrorCorrection(String errorCorrection) {
+        if (errorCorrection == null || errorCorrection.isBlank()) {
+            return ErrorCorrectionLevel.M;
+        }
+        return switch (errorCorrection.trim().toUpperCase(Locale.ROOT)) {
+            case "L" -> ErrorCorrectionLevel.L;
+            case "M" -> ErrorCorrectionLevel.M;
+            case "Q" -> ErrorCorrectionLevel.Q;
+            case "H" -> ErrorCorrectionLevel.H;
+            default -> throw new BadRequestException("Invalid QR error correction level. Expected L, M, Q, or H.");
+        };
+    }
+
     private int parseColor(String hex, int defaultColor) {
         String cleanHex = hex.substring(1);
         if (cleanHex.length() == 6) {
