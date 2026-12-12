@@ -31,7 +31,34 @@ public class HealthController {
     public ResponseEntity<Map<String, Object>> healthCheck() {
         return ResponseEntity.ok(Map.of(
                 "status", "UP",
-                "service", "URL Shortener API",
+                "service", SERVICE_NAME,
+                "timestamp", System.currentTimeMillis()
+        ));
+    }
+
+    @GetMapping("/api/health/ready")
+    @Operation(summary = "Database readiness check")
+    public ResponseEntity<Map<String, Object>> readinessCheck() {
+        boolean dbUp = false;
+        try (Connection connection = dataSource.getConnection()) {
+            dbUp = connection.isValid(2);
+        } catch (Exception ex) {
+            log.warn("Database readiness probe failed: {}", ex.getMessage());
+        }
+
+        if (dbUp) {
+            return ResponseEntity.ok(Map.of(
+                    "status", "UP",
+                    "service", SERVICE_NAME,
+                    "database", "UP",
+                    "timestamp", System.currentTimeMillis()
+            ));
+        }
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+                "status", "DOWN",
+                "service", SERVICE_NAME,
+                "database", "DOWN",
                 "timestamp", System.currentTimeMillis()
         ));
     }
