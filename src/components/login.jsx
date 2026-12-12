@@ -43,7 +43,11 @@ const Login = () => {
   useEffect(() => {
     if (error === null && data) {
       fetchUser();
-      navigate(`/dashboard?${longLink ? `createNew=${longLink}` : ""}`);
+      navigate(
+        longLink
+          ? `/dashboard?createNew=${encodeURIComponent(longLink)}`
+          : "/dashboard"
+      );
     }
   }, [error, data]);
 
