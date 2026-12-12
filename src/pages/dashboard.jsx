@@ -28,8 +28,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     fnUrls();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [fnUrls]);
 
   useEffect(() => {
     if (urls?.length) fnClicks();
