@@ -2,6 +2,10 @@ package com.urlshortener.integration;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.zxing.BinaryBitmap;
+import com.google.zxing.MultiFormatReader;
+import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
+import com.google.zxing.common.HybridBinarizer;
 import com.urlshortener.entity.Click;
 import com.urlshortener.entity.Url;
 import com.urlshortener.entity.User;
@@ -23,11 +27,16 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.startsWith;
@@ -407,5 +416,76 @@ class RedirectAndAnalyticsIntegrationTest {
                 .andExpect(jsonPath("$.error").value("Too Many Requests"))
                 .andExpect(jsonPath("$.message").value("Too many requests. Please wait a moment and try again."))
                 .andExpect(jsonPath("$.timestamp").isString());
+    }
+
+    @Test
+    @DisplayName("QR code and short link stay consistent across a 5-click burner limit and stop together on click 6")
+    void qrCodeAndShortLinkStopTogetherAfterFiveClicks() throws Exception {
+        AuthSession owner = registerAndLogin("qr-burner-5");
+        JsonNode burnerLink = createUrl(owner.jwt(), "Five Click Sync", "https://example.com/five-limit", null, 5);
+        long urlId = burnerLink.get("id").asLong();
+        String code = burnerLink.get("shortUrl").asText();
+        String qrDataUri = burnerLink.get("qrCode").asText();
+
+        assertTrue(qrDataUri.startsWith("data:image/png;base64,"));
+        byte[] qrBytes = Base64.getDecoder().decode(qrDataUri.substring("data:image/png;base64,".length()));
+        BufferedImage qrImage = ImageIO.read(new ByteArrayInputStream(qrBytes));
+        String decodedQrUrl = new MultiFormatReader()
+                .decode(new BinaryBitmap(new HybridBinarizer(new BufferedImageLuminanceSource(qrImage))))
+                .getText();
+        assertEquals(normalizedFrontendUrl + "/" + code, decodedQrUrl);
+        String qrShortPath = decodedQrUrl.substring(normalizedFrontendUrl.length() + 1);
+
+        String qrScanClickPayload = """
+                {
+                  "urlId": %d,
+                  "city": "Austin",
+                  "country": "United States",
+                  "device": "mobile",
+                  "browser": "Safari",
+                  "os": "iOS",
+                  "referrer": ""
+                }
+                """.formatted(urlId);
+
+        // Clicks 1..3 via QR-scanned frontend route (/api/urls/resolve/{code} + POST /api/clicks)
+        for (int i = 0; i < 3; i++) {
+            mockMvc.perform(get("/api/urls/resolve/" + qrShortPath))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Cache-Control", containsString("no-store")))
+                    .andExpect(jsonPath("$.originalUrl").value("https://example.com/five-limit"));
+
+            mockMvc.perform(post("/api/clicks")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(qrScanClickPayload))
+                    .andExpect(status().isOk());
+        }
+
+        // Clicks 4..5 via direct backend redirect /r/{code}
+        for (int i = 0; i < 2; i++) {
+            mockMvc.perform(get("/r/" + code))
+                    .andExpect(status().isFound())
+                    .andExpect(header().string("Cache-Control", containsString("no-store")))
+                    .andExpect(header().string("Location", "https://example.com/five-limit"));
+        }
+
+        Url exhausted = urlRepository.findById(urlId).orElseThrow();
+        assertEquals(5, exhausted.getClickCount());
+        assertFalse(exhausted.getIsActive());
+
+        // Click 6 must fail consistently for BOTH QR resolution/click logging and direct short link redirect
+        mockMvc.perform(get("/api/urls/resolve/" + qrShortPath))
+                .andExpect(status().isBadRequest())
+                .andExpect(header().string("Cache-Control", containsString("no-store")));
+
+        mockMvc.perform(post("/api/clicks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(qrScanClickPayload))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/r/" + code))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Cache-Control", containsString("no-store")))
+                .andExpect(header().string("Location", startsWith(normalizedFrontendUrl + "/?error=")));
     }
 }
