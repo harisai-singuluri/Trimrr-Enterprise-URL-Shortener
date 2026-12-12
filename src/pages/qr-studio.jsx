@@ -231,7 +231,7 @@ const QrStudioPage = () => {
         <div className="lg:col-span-5 flex flex-col items-center gap-6 bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xs text-center">
           <div className="w-full pb-3 border-b border-slate-100 flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Server Rendered &bull; 350x350
+              Server Rendered &bull; {size}x{size} &bull; ECC {ecc}
             </span>
             <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
               Java ZXing Engine
