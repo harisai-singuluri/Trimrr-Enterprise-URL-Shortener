@@ -105,7 +105,8 @@ class UrlServiceUnitTest {
         assertEquals("data:image/png;base64,MOCK_QR", response.getQrCode());
 
         verify(qrCodeService).generateQrCodeBase64("https://trimrr.test/launch-day", 300, 300, "#112233", "#FFFFFF");
-        verify(urlCacheService).put(any(Url.class));
+        verify(urlCacheService).evict("launch-day", "launch-day");
+        verify(urlCacheService, never()).put(any(Url.class));
     }
 
     @Test
@@ -131,6 +132,7 @@ class UrlServiceUnitTest {
         assertNull(response.getCustomUrl());
         assertEquals("http://legacy.example.com/page", response.getOriginalUrl());
         verify(qrCodeService).generateQrCodeBase64(eq("https://trimrr.test/" + response.getShortUrl()), eq(300), eq(300), eq("#0F172A"), eq("#FFFFFF"));
+        verify(urlCacheService).put(any(Url.class));
     }
 
     @ParameterizedTest
@@ -375,5 +377,20 @@ class UrlServiceUnitTest {
         verify(urlCacheService).evict("five95", "alias95");
         verify(urlRepository).findByShortUrlOrCustomUrl("alias95");
         verify(urlCacheService, never()).put(any());
+    }
+
+    @Test
+    @DisplayName("resolveUrl short-circuits on negative cache hit and caches missing short codes")
+    void resolveUrlUsesNegativeCacheForUnknownCodes() {
+        when(urlCacheService.isMissing("ghost99")).thenReturn(true);
+        assertThrows(ResourceNotFoundException.class, () -> urlService.resolveUrl("ghost99"));
+        verify(urlRepository, never()).findByShortUrlOrCustomUrl("ghost99");
+
+        when(urlCacheService.isMissing("fresh404")).thenReturn(false);
+        when(urlCacheService.get("fresh404")).thenReturn(Optional.empty());
+        when(urlRepository.findByShortUrlOrCustomUrl("fresh404")).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> urlService.resolveUrl("fresh404"));
+        verify(urlCacheService).putMissing("fresh404");
     }
 }
