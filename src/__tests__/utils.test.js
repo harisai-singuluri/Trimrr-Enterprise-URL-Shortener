@@ -16,4 +16,8 @@ describe("utils.cn", () => {
     assert.equal(result, "px-4 py-2 bg-indigo-600");
   });
 
+  it("resolves conflicting Tailwind utility classes via tailwind-merge", () => {
+    assert.equal(cn("px-2 py-1 text-sm", "px-6 text-lg"), "py-1 px-6 text-lg");
+    assert.equal(cn(["bg-red-500", { "bg-blue-500": true }]), "bg-blue-500");
+  });
 });
