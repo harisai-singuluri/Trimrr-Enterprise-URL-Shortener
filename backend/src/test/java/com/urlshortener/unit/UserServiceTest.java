@@ -181,4 +181,23 @@ class UserServiceTest {
         verify(userRepository, never()).save(any());
     }
 
+    @Test
+    @DisplayName("getUserDetails returns user response or throws ResourceNotFoundException")
+    void getUserDetailsFoundAndNotFound() {
+        User user = User.builder()
+                .id(5L)
+                .email("me@trimrr.io")
+                .name("Me")
+                .profilePic("/uploads/dp-1.png")
+                .build();
+
+        when(userRepository.findById(5L)).thenReturn(Optional.of(user));
+        when(userRepository.findById(999L)).thenReturn(Optional.empty());
+
+        UserResponse found = userService.getUserDetails(5L);
+        assertEquals("me@trimrr.io", found.getEmail());
+        assertEquals("/uploads/dp-1.png", found.getProfilePic());
+
+        assertThrows(ResourceNotFoundException.class, () -> userService.getUserDetails(999L));
+    }
 }
