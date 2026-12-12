@@ -43,7 +43,6 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
 
-# JWT Configurations
 app:
   jwt:
     secret: ${JWT_SECRET:9a4f2c8d3b7a1e5f8g0h2i4j6k8l0m2n4o6p8q0r2s4t6u8v0w2x4y6z8A0B2C4D}
