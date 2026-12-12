@@ -68,4 +68,28 @@ class AuthControllerIntegrationTest {
         uploadedFilesToCleanup.clear();
     }
 
+    @Test
+    @DisplayName("POST /api/auth/register (JSON) creates user with normalized email and default avatar")
+    void registerViaJsonSucceeds() throws Exception {
+        String unique = UUID.randomUUID().toString().substring(0, 8);
+        String rawEmail = "  Json.User." + unique + "@Example.COM  ";
+        String expectedEmail = ("json.user." + unique + "@example.com");
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "  JSON Test User  ",
+                                  "email": "%s",
+                                  "password": "StrongPassword123"
+                                }
+                                """.formatted(rawEmail)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.email").value(expectedEmail))
+                .andExpect(jsonPath("$.name").value("JSON Test User"))
+                .andExpect(jsonPath("$.role").value("authenticated"))
+                .andExpect(jsonPath("$.profilePic", startsWith("https://api.dicebear.com/")));
+    }
+
 }
