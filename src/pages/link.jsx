@@ -31,6 +31,7 @@ const LinkPage = () => {
   const {user} = UrlState();
   const {id} = useParams();
   const [copied, setCopied] = useState(false);
+  const [localUrl, setLocalUrl] = useState(null);
 
   const {
     loading,
