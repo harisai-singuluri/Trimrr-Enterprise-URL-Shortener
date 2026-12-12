@@ -123,7 +123,6 @@ const QrStudioPage = () => {
             </div>
           </div>
 
-          {/* Color Customization */}
           <div className="flex flex-col gap-3 pt-2">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
               <Palette className="w-3.5 h-3.5 text-indigo-600" /> Custom Color Scheme
