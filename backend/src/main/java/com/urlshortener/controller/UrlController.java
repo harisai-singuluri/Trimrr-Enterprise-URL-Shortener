@@ -114,8 +114,17 @@ public class UrlController {
     public ResponseEntity<Map<String, String>> previewQr(
             @RequestParam("text") String text,
             @RequestParam(value = "fgColor", defaultValue = "#0F172A") String fgColor,
-            @RequestParam(value = "bgColor", defaultValue = "#FFFFFF") String bgColor) {
-        String qr = qrCodeService.generateQrCodeBase64(text, 350, 350, fgColor, bgColor);
-        return ResponseEntity.ok(java.util.Map.of("qrCode", qr));
+            @RequestParam(value = "bgColor", defaultValue = "#FFFFFF") String bgColor,
+            @RequestParam(value = "size", defaultValue = "350") int size,
+            @RequestParam(value = "ecc", defaultValue = "M") String ecc) {
+        String qr = qrCodeService.generateQrCodeBase64(text, size, size, fgColor, bgColor, ecc);
+        return ResponseEntity.ok(Map.of("qrCode", qr));
+    }
+
+    private CustomUserDetails requireUser(CustomUserDetails userDetails) {
+        if (userDetails == null) {
+            throw new InsufficientAuthenticationException("Authentication is required");
+        }
+        return userDetails;
     }
 }
