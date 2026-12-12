@@ -276,6 +276,27 @@ public class UrlService {
         return mapToResponse(savedUrl);
     }
 
+    private Url findOwnedUrl(Long id, Long userId, String forbiddenMessage) {
+        Url url = urlRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Short URL not found"));
+        if (!url.getUser().getId().equals(userId)) {
+            throw new ForbiddenException(forbiddenMessage);
+        }
+        return url;
+    }
+
+    private void validateMaxClicks(Integer maxClicks) {
+        if (maxClicks != null && (maxClicks < 1 || maxClicks > MAX_CLICKS_LIMIT)) {
+            throw new BadRequestException("Click limit must be between 1 and " + MAX_CLICKS_LIMIT + ".");
+        }
+    }
+
+    private void validateFutureExpiration(LocalDateTime expiresAt) {
+        if (expiresAt != null && !expiresAt.isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
+            throw new BadRequestException("Expiration date must be in the future.");
+        }
+    }
+
     private void validateCustomAlias(String alias) {
         if (!CUSTOM_ALIAS_PATTERN.matcher(alias).matches()) {
             throw new BadRequestException("Custom alias must be 3-50 characters and contain only letters, numbers, hyphens, or underscores.");
