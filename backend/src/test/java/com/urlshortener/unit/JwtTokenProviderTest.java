@@ -53,4 +53,26 @@ class JwtTokenProviderTest {
         assertThrows(IllegalArgumentException.class, () -> new JwtTokenProvider(VALID_SECRET, -500L));
     }
 
+    @Test
+    @DisplayName("Generates valid HS256 JWT with sub, email, name, and jti claims")
+    void generatesTokenWithExpectedClaims() {
+        Authentication auth = authForUser(99L, "alice@trimrr.io", "Alice");
+
+        String token = tokenProvider.generateToken(auth);
+        assertNotNull(token);
+        assertTrue(tokenProvider.validateToken(token));
+        assertEquals(99L, tokenProvider.getUserIdFromJWT(token));
+
+        Key key = Keys.hmacShaKeyFor(VALID_SECRET.getBytes(StandardCharsets.UTF_8));
+        Claims claims = Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token).getBody();
+
+        assertEquals("99", claims.getSubject());
+        assertEquals("alice@trimrr.io", claims.get("email", String.class));
+        assertEquals("Alice", claims.get("name", String.class));
+        assertNotNull(claims.getId());
+        assertFalse(claims.getId().isBlank());
+        assertNotNull(claims.getIssuedAt());
+        assertTrue(claims.getExpiration().after(claims.getIssuedAt()));
+    }
+
 }
