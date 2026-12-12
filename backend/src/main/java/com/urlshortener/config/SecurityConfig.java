@@ -144,20 +144,23 @@ public class SecurityConfig {
                     .authenticationEntryPoint(unauthorizedHandler)
                     .accessDeniedHandler(accessDeniedHandler))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/", "/health", "/api/health", "/api/health/**").permitAll()
-                .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
-                .requestMatchers("/api/urls/resolve/**").permitAll()
-                .requestMatchers("/api/urls/unlock/**").permitAll()
-                .requestMatchers("/api/urls/preview-qr").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/clicks").permitAll()
-                .requestMatchers("/r/**").permitAll()
-                .requestMatchers("/uploads/**").permitAll()
-                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-                .requestMatchers("/h2-console/**").permitAll()
-                .anyRequest().authenticated()
-            )
+            .authorizeHttpRequests(authorize -> {
+                authorize
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                    .requestMatchers("/", "/health", "/api/health", "/api/health/**").permitAll()
+                    .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                    .requestMatchers("/api/urls/resolve/**").permitAll()
+                    .requestMatchers("/api/urls/unlock/**").permitAll()
+                    .requestMatchers("/api/urls/preview-qr").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/clicks").permitAll()
+                    .requestMatchers("/r/**").permitAll()
+                    .requestMatchers("/uploads/**").permitAll()
+                    .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll();
+                if (h2ConsoleEnabled) {
+                    authorize.requestMatchers("/h2-console/**").permitAll();
+                }
+                authorize.anyRequest().authenticated();
+            })
             .headers(headers -> headers
                 .frameOptions(frame -> frame.sameOrigin())
                 .contentTypeOptions(Customizer.withDefaults())
