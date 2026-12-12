@@ -17,7 +17,15 @@ function mapUrlResponse(url) {
     has_password: url.hasPassword,
     is_expired: url.isExpired,
     created_at: url.createdAt,
-  }));
+  };
+}
+
+export async function getUrls() {
+  const urls = await apiClient("/urls", {
+    method: "GET",
+  });
+
+  return (urls || []).map(mapUrlResponse);
 }
 
 export async function getUrl({id}) {
