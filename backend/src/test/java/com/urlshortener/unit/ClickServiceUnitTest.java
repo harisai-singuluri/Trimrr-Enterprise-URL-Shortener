@@ -56,4 +56,41 @@ class ClickServiceUnitTest {
         otherUser = User.builder().id(2L).email("other@trimrr.test").name("Other").build();
     }
 
+    @Test
+    @DisplayName("recordClick rejects inactive, expired, and exhausted burner links and evicts cache")
+    void recordClickRejectsInvalidLinksAndEvictsCache() {
+        Url inactive = Url.builder().id(10L).shortUrl("in10").customUrl("in-ten").isActive(false).build();
+        when(urlRepository.findById(10L)).thenReturn(Optional.of(inactive));
+        assertThrows(BadRequestException.class, () ->
+                clickService.recordClick(10L, "NYC", "US", "desktop", "Chrome", "macOS", "Direct"));
+        verify(urlCacheService).evict("in10", "in-ten");
+
+        Url expired = Url.builder()
+                .id(11L)
+                .shortUrl("ex11")
+                .isActive(true)
+                .expiresAt(LocalDateTime.now(ZoneOffset.UTC).minusMinutes(1))
+                .build();
+        when(urlRepository.findById(11L)).thenReturn(Optional.of(expired));
+        assertThrows(BadRequestException.class, () ->
+                clickService.recordClick(11L, "NYC", "US", "desktop", "Chrome", "macOS", "Direct"));
+        verify(urlCacheService).evict("ex11", null);
+        verify(urlRepository).deactivateUrl(11L);
+
+        Url exhaustedBurner = Url.builder()
+                .id(12L)
+                .shortUrl("bu12")
+                .customUrl("burn-12")
+                .isActive(true)
+                .maxClicks(3)
+                .build();
+        when(urlRepository.findById(12L)).thenReturn(Optional.of(exhaustedBurner));
+        when(urlRepository.claimBurnerClickAtomic(12L)).thenReturn(0);
+
+        assertThrows(BadRequestException.class, () ->
+                clickService.recordClick(12L, "NYC", "US", "desktop", "Chrome", "macOS", "Direct"));
+        verify(urlCacheService).evict("bu12", "burn-12");
+        verify(clickRepository, never()).save(any());
+    }
+
 }
