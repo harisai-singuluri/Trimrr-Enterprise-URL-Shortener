@@ -49,7 +49,7 @@ const Login = () => {
           : "/dashboard"
       );
     }
-  }, [error, data]);
+  }, [error, data, fetchUser, navigate, longLink]);
 
   const handleLogin = async () => {
     setErrors({});
