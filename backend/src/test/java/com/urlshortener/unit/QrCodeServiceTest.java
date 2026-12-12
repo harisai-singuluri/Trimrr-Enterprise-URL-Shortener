@@ -83,4 +83,12 @@ class QrCodeServiceTest {
         assertEquals(200, img.getWidth());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"X", "HIGH", "LOW", "1", "MM"})
+    @DisplayName("Rejects invalid ECC levels with BadRequestException")
+    void rejectsInvalidEccLevels(String ecc) {
+        assertThrows(BadRequestException.class, () ->
+                qrCodeService.generateQrCodeBase64("https://trimrr.io/bad-ecc", 200, 200, "#0F172A", "#FFFFFF", ecc));
+    }
+
 }
