@@ -125,6 +125,72 @@ public class UrlService {
         return mapToResponse(url);
     }
 
+    @Transactional
+    public UrlResponse updateUrl(Long id, UrlUpdateRequest request, Long userId) {
+        if (request == null) {
+            throw new BadRequestException("Update request cannot be null.");
+        }
+
+        Url url = findOwnedUrl(id, userId, "You do not have permission to modify this URL");
+
+        if (request.getTitle() != null && !request.getTitle().isBlank()) {
+            url.setTitle(request.getTitle().trim());
+        }
+
+        if (request.getOriginalUrl() != null && !request.getOriginalUrl().isBlank()) {
+            url.setOriginalUrl(validateAndNormalizeDestinationUrl(request.getOriginalUrl()));
+        }
+
+        LocalDateTime nowUtc = LocalDateTime.now(ZoneOffset.UTC);
+        int currentClicks = url.getClickCount() != null ? url.getClickCount() : 0;
+        boolean wasExpiredByDate = url.getExpiresAt() != null && url.getExpiresAt().isBefore(nowUtc);
+        boolean wasExhaustedByClicks = url.getMaxClicks() != null && currentClicks >= url.getMaxClicks();
+
+        if (Boolean.TRUE.equals(request.getClearExpiresAt())) {
+            url.setExpiresAt(null);
+        } else if (request.getExpiresAt() != null) {
+            validateFutureExpiration(request.getExpiresAt());
+            url.setExpiresAt(request.getExpiresAt());
+        }
+
+        if (Boolean.TRUE.equals(request.getClearMaxClicks())) {
+            url.setMaxClicks(null);
+        } else if (request.getMaxClicks() != null) {
+            validateMaxClicks(request.getMaxClicks());
+            url.setMaxClicks(request.getMaxClicks());
+        }
+
+        boolean isExpiredNow = (url.getExpiresAt() != null && url.getExpiresAt().isBefore(nowUtc))
+                || (url.getMaxClicks() != null && currentClicks >= url.getMaxClicks());
+
+        if (url.getMaxClicks() != null && currentClicks >= url.getMaxClicks()) {
+            url.setIsActive(false);
+        } else if ((wasExhaustedByClicks || wasExpiredByDate) && !isExpiredNow) {
+            url.setIsActive(true);
+        }
+
+        String currentFg = url.getQrForegroundColor() != null ? url.getQrForegroundColor() : "#0F172A";
+        String currentBg = url.getQrBackgroundColor() != null ? url.getQrBackgroundColor() : "#FFFFFF";
+        String nextFg = (request.getQrForegroundColor() != null && !request.getQrForegroundColor().isBlank())
+                ? qrCodeService.normalizeHexColor(request.getQrForegroundColor(), "#0F172A")
+                : currentFg;
+        String nextBg = (request.getQrBackgroundColor() != null && !request.getQrBackgroundColor().isBlank())
+                ? qrCodeService.normalizeHexColor(request.getQrBackgroundColor(), "#FFFFFF")
+                : currentBg;
+
+        boolean colorsChanged = !nextFg.equalsIgnoreCase(currentFg) || !nextBg.equalsIgnoreCase(currentBg);
+        boolean qrMissing = url.getQrCode() == null || url.getQrCode().isBlank();
+        if (colorsChanged || qrMissing) {
+            url.setQrForegroundColor(nextFg);
+            url.setQrBackgroundColor(nextBg);
+            url.setQrCode(qrCodeService.generateQrCodeBase64(buildQrTargetUrl(url), 300, 300, nextFg, nextBg));
+        }
+
+        Url savedUrl = urlRepository.save(url);
+        urlCacheService.evict(savedUrl.getShortUrl(), savedUrl.getCustomUrl());
+        return mapToResponse(savedUrl);
+    }
+
     /**
      * Resolves public URL metadata without opening a DB transaction on cache hits
      * so high-RPM redirect traffic does not contend on HikariCP connections.
