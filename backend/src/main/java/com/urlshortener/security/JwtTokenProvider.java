@@ -73,6 +73,9 @@ public class JwtTokenProvider {
     }
 
     public boolean validateToken(String authToken) {
+        if (!StringUtils.hasText(authToken)) {
+            return false;
+        }
         try {
             Jwts.parserBuilder().setSigningKey(jwtSecretKey).build().parseClaimsJws(authToken);
             return true;
