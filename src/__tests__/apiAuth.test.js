@@ -75,4 +75,41 @@ describe("apiAuth", () => {
     });
   });
 
+  it("signup sends FormData to /auth/register and immediately logs in", async () => {
+    const calls = [];
+    globalThis.fetch = async (url, options) => {
+      calls.push({ url, options });
+      if (url === "/api/auth/register") {
+        assert.ok(options.body instanceof FormData);
+        assert.equal(options.body.get("name"), "Bob");
+        assert.equal(options.body.get("email"), "bob@trimrr.io");
+        assert.equal(options.body.get("password"), "pw123456");
+        return new Response(JSON.stringify({ id: 2, email: "bob@trimrr.io" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          token: "bob-jwt",
+          user: { id: 2, email: "bob@trimrr.io", name: "Bob", profilePic: "https://dicebear.test/bob" },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      );
+    };
+
+    const loggedIn = await signup({
+      name: "Bob",
+      email: "bob@trimrr.io",
+      password: "pw123456",
+      profile_pic: new Blob(["png"], { type: "image/png" }),
+    });
+
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].url, "/api/auth/register");
+    assert.equal(calls[1].url, "/api/auth/login");
+    assert.equal(loggedIn.email, "bob@trimrr.io");
+    assert.equal(localStorage.getItem("token"), "bob-jwt");
+  });
+
 });
