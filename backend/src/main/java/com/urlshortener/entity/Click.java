@@ -7,7 +7,13 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "clicks")
+@Table(
+    name = "clicks",
+    indexes = {
+        @Index(name = "idx_clicks_url_id", columnList = "url_id"),
+        @Index(name = "idx_clicks_created_at", columnList = "created_at")
+    }
+)
 @Getter
 @Setter
 @NoArgsConstructor

@@ -8,7 +8,15 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "urls")
+@Table(
+    name = "urls",
+    indexes = {
+        @Index(name = "idx_urls_short_url", columnList = "short_url"),
+        @Index(name = "idx_urls_custom_url", columnList = "custom_url"),
+        @Index(name = "idx_urls_user_id", columnList = "user_id"),
+        @Index(name = "idx_urls_expires_at", columnList = "expires_at")
+    }
+)
 @Getter
 @Setter
 @NoArgsConstructor
