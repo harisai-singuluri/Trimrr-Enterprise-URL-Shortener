@@ -51,6 +51,7 @@ public class UrlController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get details for a specific shortened URL")
     public ResponseEntity<UrlResponse> getUrlDetails(
             @PathVariable("id") Long id,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
