@@ -13,9 +13,7 @@ function RequireAuth({children}) {
     return <Navigate to="/auth" replace />;
   }
 
-  if (loading) return <BarLoader width={"100%"} color="#36d7b7" />;
-
-  if (isAuthenticated) return children;
+  return children;
 }
 
 export default RequireAuth;
