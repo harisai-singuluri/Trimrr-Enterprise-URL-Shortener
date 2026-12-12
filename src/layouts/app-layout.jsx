@@ -12,11 +12,11 @@ const AppLayout = () => {
       </div>
       <footer className="border-t border-slate-100 bg-slate-50/70 py-6 text-center text-slate-500 text-sm mt-12">
         <div className="container mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <p className="text-slate-400">
-            Enterprise URL Platform &bull; Java Spring Boot & React
-          </p>
           <p className="font-medium text-slate-600">
-            💼 Built by <strong>SHS</strong> 🚀
+            Trimrr &bull; Enterprise URL Platform
+          </p>
+          <p className="text-slate-400">
+            Fast, secure link management &amp; branded QR analytics
           </p>
         </div>
       </footer>
