@@ -107,7 +107,7 @@ public class AuthController {
     @Operation(summary = "Get the currently authenticated user")
     public ResponseEntity<UserResponse> getCurrentUser(@AuthenticationPrincipal CustomUserDetails userDetails) {
         if (userDetails == null) {
-            return ResponseEntity.status(401).build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         UserResponse userResponse = userService.mapToResponse(userDetails.getUser());
         return ResponseEntity.ok(userResponse);
