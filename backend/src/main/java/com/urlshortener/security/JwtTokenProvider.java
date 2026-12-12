@@ -68,12 +68,7 @@ public class JwtTokenProvider {
     }
 
     public Long getUserIdFromJWT(String token) {
-        Claims claims = Jwts.parserBuilder()
-                .setSigningKey(jwtSecretKey)
-                .build()
-                .parseClaimsJws(token)
-                .getBody();
-
+        Claims claims = jwtParser.parseClaimsJws(token).getBody();
         return Long.parseLong(claims.getSubject());
     }
 
