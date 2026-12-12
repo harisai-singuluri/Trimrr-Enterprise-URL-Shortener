@@ -100,4 +100,43 @@ class UserServiceTest {
         verify(userRepository, never()).save(any());
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "avatar.png, image/png, .png",
+            "photo.JPG, image/jpeg, .jpg",
+            "photo.jpeg, image/jpg, .jpeg",
+            "icon.webp, image/webp, .webp",
+            "anim.gif, image/gif, .gif"
+    })
+    @DisplayName("Allows whitelisted image extensions and stores file safely inside uploadDir")
+    void allowsWhitelistedImageExtensions(String filename, String contentType, String expectedExt) throws IOException {
+        UserRegisterRequest request = UserRegisterRequest.builder()
+                .email("user@trimrr.io")
+                .name("Tester")
+                .password("secret123")
+                .build();
+
+        byte[] payload = "fake-image-bytes".getBytes(StandardCharsets.UTF_8);
+        MockMultipartFile file = new MockMultipartFile("profilePic", filename, contentType, payload);
+
+        when(userRepository.existsByEmail("user@trimrr.io")).thenReturn(false);
+        when(passwordEncoder.encode("secret123")).thenReturn("hashed");
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> {
+            User u = inv.getArgument(0);
+            u.setId(1L);
+            return u;
+        });
+
+        UserResponse response = userService.register(request, file);
+
+        assertNotNull(response.getProfilePic());
+        assertTrue(response.getProfilePic().startsWith("/uploads/dp-"));
+        assertTrue(response.getProfilePic().endsWith(expectedExt));
+
+        String storedFilename = response.getProfilePic().substring("/uploads/".length());
+        Path storedPath = tempDir.resolve(storedFilename);
+        assertTrue(Files.exists(storedPath));
+        assertArrayEquals(payload, Files.readAllBytes(storedPath));
+    }
+
 }
