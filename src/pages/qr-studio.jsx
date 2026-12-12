@@ -1,8 +1,9 @@
 import {useCallback, useEffect, useState} from "react";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
-import {Download, Copy, Check, Palette, RefreshCw, SlidersHorizontal} from "lucide-react";
-import {previewQr} from "@/db/apiUrls";
+import {Download, Copy, Check, Palette, RefreshCw, SlidersHorizontal, Link2, Save} from "lucide-react";
+import {getUrls, previewQr, updateUrl} from "@/db/apiUrls";
+import {UrlState} from "@/context";
 
 const QR_PALETTES = [
   {name: "Indigo Modern", fg: "#4F46E5", bg: "#FFFFFF"},
@@ -27,6 +28,12 @@ const ECC_LEVELS = [
 ];
 
 const QrStudioPage = () => {
+  const {isAuthenticated} = UrlState();
+  const [userLinks, setUserLinks] = useState([]);
+  const [selectedLinkId, setSelectedLinkId] = useState("");
+  const [savingToLink, setSavingToLink] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
+
   const [text, setText] = useState("https://github.com");
   const [fgColor, setFgColor] = useState("#4F46E5");
   const [bgColor, setBgColor] = useState("#FFFFFF");
@@ -36,6 +43,60 @@ const QrStudioPage = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!isAuthenticated) {
+      setUserLinks([]);
+      return;
+    }
+    getUrls()
+      .then((urls) => {
+        if (active && Array.isArray(urls)) {
+          setUserLinks(urls);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
+
+  const handleSelectLink = (linkId) => {
+    setSelectedLinkId(linkId);
+    setSavedNotice(false);
+    const chosen = userLinks.find((u) => String(u.id) === String(linkId));
+    if (chosen) {
+      const code = chosen.custom_url || chosen.short_url;
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      setText(`${origin}/${code}`);
+      setFgColor(chosen.qr_fg_color || "#0F172A");
+      setBgColor(chosen.qr_bg_color || "#FFFFFF");
+    }
+  };
+
+  const handleSaveColorsToLink = async () => {
+    if (!selectedLinkId) return;
+    setSavingToLink(true);
+    setError(null);
+    setSavedNotice(false);
+    try {
+      const updated = await updateUrl({
+        id: Number(selectedLinkId),
+        qrForegroundColor: fgColor,
+        qrBackgroundColor: bgColor,
+      });
+      setUserLinks((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item))
+      );
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 2500);
+    } catch (err) {
+      setError(err?.message || "Unable to save colors to link.");
+    } finally {
+      setSavingToLink(false);
+    }
+  };
 
   const generateQR = useCallback(async () => {
     if (!text.trim()) {
@@ -100,6 +161,49 @@ const QrStudioPage = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 flex flex-col gap-6 bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xs">
+          {isAuthenticated && userLinks.length > 0 && (
+            <div className="flex flex-col gap-2 pb-4 border-b border-slate-100">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                <Link2 className="w-3.5 h-3.5 text-indigo-600" />
+                Connect to My Short Link (Syncs Limits &amp; Password Shield)
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <select
+                  value={selectedLinkId}
+                  onChange={(e) => handleSelectLink(e.target.value)}
+                  className="flex-1 h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="">Custom URL / Free Text</option>
+                  {userLinks.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.title} ({item.custom_url || item.short_url})
+                      {item.is_expired || !item.is_active ? " — Inactive" : ""}
+                    </option>
+                  ))}
+                </select>
+                {selectedLinkId && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleSaveColorsToLink}
+                    disabled={savingToLink}
+                    className="h-11 px-4 rounded-xl border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs gap-1.5 shrink-0"
+                  >
+                    {savedNotice ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" /> Saved
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-3.5 h-3.5" /> Save Colors to Link
+                      </>
+                    )}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-col gap-2">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
               Target URL or Text Content
@@ -109,7 +213,10 @@ const QrStudioPage = () => {
                 type="text"
                 placeholder="https://your-portfolio.com"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  if (selectedLinkId) setSelectedLinkId("");
+                }}
                 className="h-12 border-slate-200 focus-visible:ring-indigo-500 text-slate-900"
               />
               <Button
@@ -121,6 +228,9 @@ const QrStudioPage = () => {
                 {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
               </Button>
             </div>
+            <p className="text-[11px] text-slate-400">
+              Use your shortened Trimrr URL above so QR scans respect click limits, expiration timelines, and passcode locks.
+            </p>
           </div>
 
           <div className="flex flex-col gap-3 pt-2">
