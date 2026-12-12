@@ -260,4 +260,34 @@ class UrlServiceUnitTest {
         assertFalse(response.getIsExpired());
     }
 
+    @Test
+    @DisplayName("deleteUrl and toggleUrlStatus enforce ownership and evict cache for owner")
+    void deleteAndToggleEnforceOwnership() {
+        Url owned = Url.builder()
+                .id(80L)
+                .title("Owned")
+                .originalUrl("https://example.com")
+                .shortUrl("sh80")
+                .customUrl("cu80")
+                .qrCode("data:image/png;base64,QR")
+                .isActive(true)
+                .clickCount(0)
+                .user(owner)
+                .build();
+
+        when(urlRepository.findById(80L)).thenReturn(Optional.of(owned));
+        when(urlRepository.save(any(Url.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThrows(ForbiddenException.class, () -> urlService.deleteUrl(80L, stranger.getId()));
+        assertThrows(ForbiddenException.class, () -> urlService.toggleUrlStatus(80L, false, stranger.getId()));
+
+        UrlResponse toggled = urlService.toggleUrlStatus(80L, false, owner.getId());
+        assertFalse(toggled.getIsActive());
+        verify(urlCacheService).evict("sh80", "cu80");
+
+        urlService.deleteUrl(80L, owner.getId());
+        verify(urlCacheService, times(2)).evict("sh80", "cu80");
+        verify(urlRepository).delete(owned);
+    }
+
 }
