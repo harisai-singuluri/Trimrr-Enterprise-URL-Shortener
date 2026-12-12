@@ -189,11 +189,10 @@ const Header = () => {
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="bg-slate-100" />
                   <DropdownMenuItem
-                    onClick={() => {
-                      fnLogout().then(() => {
-                        fetchUser();
-                        navigate("/auth");
-                      });
+                    onClick={async () => {
+                      await fnLogout();
+                      await fetchUser();
+                      navigate("/auth");
                     }}
                     className="cursor-pointer text-xs font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700 rounded-lg py-2 px-2.5 flex items-center gap-2"
                   >
