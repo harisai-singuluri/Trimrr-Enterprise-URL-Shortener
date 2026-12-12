@@ -9,9 +9,9 @@ function RequireAuth({children}) {
     return <BarLoader width={"100%"} color="#4F46E5" />;
   }
 
-  useEffect(() => {
-    if (!isAuthenticated && loading === false) navigate("/auth");
-  }, [isAuthenticated, loading, navigate]);
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
 
   if (loading) return <BarLoader width={"100%"} color="#36d7b7" />;
 
