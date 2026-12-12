@@ -120,4 +120,35 @@ class RateLimitingFilterTest {
         assertEquals("29", resetRes.getHeader("X-RateLimit-Remaining"));
     }
 
+    @Test
+    @DisplayName("Isolates buckets by first-hop X-Forwarded-For and falls back to remoteAddr on invalid header")
+    void isolatesXForwardedForFirstHopAndFallsBackWhenInvalid() throws ServletException, IOException {
+        for (int i = 0; i < 30; i++) {
+            MockHttpServletRequest req = request("POST", "/api/auth/login", "10.0.0.5");
+            req.addHeader("X-Forwarded-For", "203.0.113.10, 10.0.0.1");
+            filter.doFilter(req, new MockHttpServletResponse(), new MockFilterChain());
+        }
+
+        // Different first-hop IP sharing same proxy remoteAddr is unaffected
+        MockHttpServletRequest otherClient = request("POST", "/api/auth/login", "10.0.0.5");
+        otherClient.addHeader("X-Forwarded-For", "203.0.113.11, 10.0.0.1");
+        MockHttpServletResponse otherRes = new MockHttpServletResponse();
+        filter.doFilter(otherClient, otherRes, new MockFilterChain());
+        assertEquals(200, otherRes.getStatus());
+        assertEquals("29", otherRes.getHeader("X-RateLimit-Remaining"));
+
+        // Spoofed/invalid X-Forwarded-For tokens fall back to remoteAddr ("10.0.0.99")
+        for (String invalidHeader : new String[]{"unknown", "bad ip with spaces", "a".repeat(65), "1.2.3.4\nX"}) {
+            MockHttpServletRequest req = request("POST", "/api/auth/login", "10.0.0.99");
+            req.addHeader("X-Forwarded-For", invalidHeader);
+            filter.doFilter(req, new MockHttpServletResponse(), new MockFilterChain());
+        }
+
+        // Next request from remoteAddr 10.0.0.99 without X-Forwarded-For should reflect 4 consumed requests
+        MockHttpServletRequest directReq = request("POST", "/api/auth/login", "10.0.0.99");
+        MockHttpServletResponse directRes = new MockHttpServletResponse();
+        filter.doFilter(directReq, directRes, new MockFilterChain());
+        assertEquals("25", directRes.getHeader("X-RateLimit-Remaining"));
+    }
+
 }
