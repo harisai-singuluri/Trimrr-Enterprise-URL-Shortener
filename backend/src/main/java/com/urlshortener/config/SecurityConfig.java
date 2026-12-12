@@ -61,6 +61,9 @@ public class SecurityConfig {
         this.accessDeniedHandler = accessDeniedHandler;
         this.tokenProvider = tokenProvider;
         this.objectMapper = objectMapper;
+        this.h2ConsoleEnabled = h2ConsoleEnabled;
+        this.corsAllowedOrigins = corsAllowedOrigins;
+        this.frontendUrl = frontendUrl;
     }
 
     @Bean
