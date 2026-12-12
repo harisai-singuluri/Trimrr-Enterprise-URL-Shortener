@@ -33,6 +33,8 @@ public class UrlRequest {
     @Size(max = 200, message = "Password must not exceed 200 characters")
     private String password;
 
+    @Min(value = 1, message = "Click limit must be at least 1")
+    @Max(value = 1_000_000, message = "Click limit must not exceed 1,000,000")
     private Integer maxClicks;
 
     private String qrForegroundColor;
