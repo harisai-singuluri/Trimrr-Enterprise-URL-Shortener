@@ -50,6 +50,7 @@ const LinkPage = () => {
   const {loading: loadingToggle, fn: fnToggle} = useFetch(toggleUrlStatus);
 
   useEffect(() => {
+    setLocalUrl(null);
     fn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
