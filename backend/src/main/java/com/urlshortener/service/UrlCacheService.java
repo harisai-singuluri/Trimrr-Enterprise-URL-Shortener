@@ -20,6 +20,8 @@ public class UrlCacheService {
 
     static final int MAX_ENTRIES = 50_000;
     static final long TTL_MILLIS = 60_000L;
+    static final int MAX_NEGATIVE_ENTRIES = 20_000;
+    static final long NEGATIVE_TTL_MILLIS = 15_000L;
 
     private record CachedUrl(
             Long id,
@@ -92,7 +94,9 @@ public class UrlCacheService {
     }
 
     private final ConcurrentHashMap<String, CacheEntry> cache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Long> missingCodes = new ConcurrentHashMap<>();
     private final AtomicBoolean pruning = new AtomicBoolean(false);
+    private final AtomicBoolean negativePruning = new AtomicBoolean(false);
 
     public Optional<Url> get(String code) {
         if (code == null || code.isBlank()) {
@@ -111,9 +115,41 @@ public class UrlCacheService {
         return Optional.of(entry.value.toUrl());
     }
 
+    public boolean isMissing(String code) {
+        if (code == null || code.isBlank()) {
+            return false;
+        }
+        Long expiresAt = missingCodes.get(code);
+        if (expiresAt == null) {
+            return false;
+        }
+        if (System.currentTimeMillis() > expiresAt) {
+            missingCodes.remove(code, expiresAt);
+            return false;
+        }
+        return true;
+    }
+
+    public void putMissing(String code) {
+        if (code == null || code.isBlank() || cache.containsKey(code)) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (missingCodes.size() >= MAX_NEGATIVE_ENTRIES) {
+            pruneMissing(now);
+        }
+        if (missingCodes.size() < MAX_NEGATIVE_ENTRIES) {
+            missingCodes.put(code, now + NEGATIVE_TTL_MILLIS);
+        }
+    }
+
     public void put(Url url) {
         if (url == null || url.getShortUrl() == null || url.getShortUrl().isBlank()) {
             return;
+        }
+        missingCodes.remove(url.getShortUrl());
+        if (url.getCustomUrl() != null && !url.getCustomUrl().isBlank()) {
+            missingCodes.remove(url.getCustomUrl());
         }
         long now = System.currentTimeMillis();
         if (cache.size() >= MAX_ENTRIES) {
@@ -133,14 +169,31 @@ public class UrlCacheService {
     public void evict(String shortUrl, String customUrl) {
         if (shortUrl != null && !shortUrl.isBlank()) {
             cache.remove(shortUrl);
+            missingCodes.remove(shortUrl);
         }
         if (customUrl != null && !customUrl.isBlank()) {
             cache.remove(customUrl);
+            missingCodes.remove(customUrl);
         }
     }
 
     public void clear() {
         cache.clear();
+        missingCodes.clear();
+    }
+
+    private void pruneMissing(long now) {
+        if (!negativePruning.compareAndSet(false, true)) {
+            return;
+        }
+        try {
+            missingCodes.entrySet().removeIf(e -> now > e.getValue());
+            if (missingCodes.size() >= MAX_NEGATIVE_ENTRIES) {
+                missingCodes.clear();
+            }
+        } finally {
+            negativePruning.set(false);
+        }
     }
 
     private void prune(long now) {
