@@ -178,9 +178,10 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     private String extractClientIp(HttpServletRequest request) {
         String forwarded = request.getHeader("X-Forwarded-For");
         if (forwarded != null && !forwarded.isBlank()) {
-            String first = forwarded.split(",")[0].trim();
-            if (!first.isEmpty() && !"unknown".equalsIgnoreCase(first)) {
-                return first;
+            int commaIdx = forwarded.indexOf(',');
+            String firstHop = (commaIdx >= 0 ? forwarded.substring(0, commaIdx) : forwarded).trim();
+            if (isValidIpToken(firstHop)) {
+                return firstHop;
             }
         }
         String remoteAddr = request.getRemoteAddr();
