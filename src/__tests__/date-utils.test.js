@@ -25,4 +25,21 @@ describe("date-utils", () => {
     assert.equal(utcIso, "2030-01-15T12:45:00.000Z");
   });
 
+  it("toLocalDateTimeInput formats ISO strings to datetime-local value and handles invalid input", () => {
+    assert.equal(toLocalDateTimeInput(null), "");
+    assert.equal(toLocalDateTimeInput(""), "");
+    assert.equal(toLocalDateTimeInput("invalid"), "");
+
+    const sampleIso = "2026-12-12T09:30:00Z";
+    const formatted = toLocalDateTimeInput(sampleIso);
+    assert.match(formatted, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+
+    // Verify round-trip back to the same minute in UTC
+    const parsed = new Date(sampleIso);
+    const expectedLocal = new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 16);
+    assert.equal(formatted, expectedLocal);
+  });
+
 });
