@@ -95,4 +95,19 @@ class UrlCacheServiceTest {
         assertFalse(rawMap.containsKey("ttl-alias"));
     }
 
+    @Test
+    @DisplayName("Evicts both shortUrl and customUrl and supports clear()")
+    void evictAndClear() {
+        cacheService.put(sampleUrl("s1", "c1"));
+        cacheService.put(sampleUrl("s2", null));
+
+        cacheService.evict("s1", "c1");
+        assertTrue(cacheService.get("s1").isEmpty());
+        assertTrue(cacheService.get("c1").isEmpty());
+        assertTrue(cacheService.get("s2").isPresent());
+
+        cacheService.clear();
+        assertTrue(cacheService.get("s2").isEmpty());
+    }
+
 }
