@@ -159,19 +159,5 @@ export async function toggleUrlStatus({id, isActive}) {
     method: "PUT",
   });
 
-  return {
-    id: url.id,
-    title: url.title,
-    original_url: url.originalUrl,
-    short_url: url.shortUrl,
-    custom_url: url.customUrl,
-    qr: url.qrCode,
-    expires_at: url.expiresAt,
-    is_active: url.isActive,
-    click_count: url.clickCount,
-    max_clicks: url.maxClicks,
-    has_password: url.hasPassword,
-    is_expired: url.isExpired,
-    created_at: url.createdAt,
-  };
+  return mapUrlResponse(url);
 }
