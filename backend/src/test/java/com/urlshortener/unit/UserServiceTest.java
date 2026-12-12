@@ -163,4 +163,22 @@ class UserServiceTest {
         verify(userRepository, never()).save(any());
     }
 
+    @Test
+    @DisplayName("Rejects allowed extension when content-type is invalid or missing")
+    void rejectsInvalidContentTypeWithAllowedExtension() {
+        UserRegisterRequest request = UserRegisterRequest.builder()
+                .email("badmime@trimrr.io")
+                .name("Mime")
+                .password("secret123")
+                .build();
+
+        MockMultipartFile htmlDisguised = new MockMultipartFile(
+                "profilePic", "avatar.png", "text/html", "<script>alert(1)</script>".getBytes(StandardCharsets.UTF_8)
+        );
+        when(userRepository.existsByEmail("badmime@trimrr.io")).thenReturn(false);
+
+        assertThrows(BadRequestException.class, () -> userService.register(request, htmlDisguised));
+        verify(userRepository, never()).save(any());
+    }
+
 }
