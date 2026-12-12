@@ -86,4 +86,25 @@ class FlexibleDateTimeCodecTest {
         assertEquals("null", nullJson);
     }
 
+    @Test
+    @DisplayName("Integrates via Jackson annotations on UrlRequest and UrlResponse with plain ObjectMapper")
+    void integratesViaDtoAnnotations() throws Exception {
+        ObjectMapper plainMapper = new ObjectMapper();
+
+        String requestJson = """
+                {
+                  "title": "Offset Test",
+                  "originalUrl": "https://example.com",
+                  "expiresAt": "2026-12-12T15:00:00+05:30"
+                }
+                """;
+        UrlRequest parsed = plainMapper.readValue(requestJson, UrlRequest.class);
+        assertEquals(LocalDateTime.of(2026, 12, 12, 9, 30, 0), parsed.getExpiresAt());
+
+        UrlResponse response = UrlResponse.builder()
+                .expiresAt(parsed.getExpiresAt())
+                .build();
+        String responseJson = plainMapper.writeValueAsString(response);
+        assertTrue(responseJson.contains("\"expiresAt\":\"2026-12-12T09:30:00Z\""));
+    }
 }
