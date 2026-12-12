@@ -110,7 +110,8 @@ public class UrlController {
     }
 
     @GetMapping("/preview-qr")
-    public ResponseEntity<java.util.Map<String, String>> previewQr(
+    @Operation(summary = "Generate a live custom QR code PNG preview")
+    public ResponseEntity<Map<String, String>> previewQr(
             @RequestParam("text") String text,
             @RequestParam(value = "fgColor", defaultValue = "#0F172A") String fgColor,
             @RequestParam(value = "bgColor", defaultValue = "#FFFFFF") String bgColor) {
