@@ -79,7 +79,17 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     private final Clock clock;
 
     public RateLimitingFilter(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
+        this(objectMapper, Clock.systemUTC());
+    }
+
+    public RateLimitingFilter(ObjectMapper objectMapper, Clock clock) {
+        this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
+        this.clock = Objects.requireNonNull(clock, "clock must not be null");
+    }
+
+    public void reset() {
+        counters.clear();
+        requestTick.set(0);
     }
 
     @Override
