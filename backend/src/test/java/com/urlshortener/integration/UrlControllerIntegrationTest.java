@@ -189,4 +189,47 @@ class UrlControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(404));
     }
 
+    @Test
+    @DisplayName("Cross-user authorization isolation returns HTTP 403 Forbidden on GET/PUT/DELETE/status")
+    void crossUserAuthorizationIsolationReturns403() throws Exception {
+        String ownerJwt = registerAndLogin("url-owner");
+        String attackerJwt = registerAndLogin("url-attacker");
+
+        MvcResult created = mockMvc.perform(post("/api/urls")
+                        .header("Authorization", "Bearer " + ownerJwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Owner Secret Link",
+                                  "originalUrl": "https://example.com/private-resource"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        long urlId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(get("/api/urls/" + urlId)
+                        .header("Authorization", "Bearer " + attackerJwt))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+
+        mockMvc.perform(put("/api/urls/" + urlId)
+                        .header("Authorization", "Bearer " + attackerJwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Hijacked\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+
+        mockMvc.perform(put("/api/urls/" + urlId + "/status?isActive=false")
+                        .header("Authorization", "Bearer " + attackerJwt))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+
+        mockMvc.perform(delete("/api/urls/" + urlId)
+                        .header("Authorization", "Bearer " + attackerJwt))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+    }
+
 }
