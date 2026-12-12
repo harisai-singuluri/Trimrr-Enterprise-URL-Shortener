@@ -55,7 +55,17 @@ public class UrlController {
     public ResponseEntity<UrlResponse> getUrlDetails(
             @PathVariable("id") Long id,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        UrlResponse response = urlService.getUrlDetails(id, userDetails.getId());
+        UrlResponse response = urlService.getUrlDetails(id, requireUser(userDetails).getId());
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Update an existing shortened URL")
+    public ResponseEntity<UrlResponse> updateUrl(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody UrlUpdateRequest request,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        UrlResponse response = urlService.updateUrl(id, request, requireUser(userDetails).getId());
         return ResponseEntity.ok(response);
     }
 
