@@ -383,7 +383,7 @@ public class UrlService {
         if (qrCode == null || qrCode.isBlank()) {
             try {
                 qrCode = qrCodeService.generateQrCodeBase64(
-                        liveTarget, 300, 300,
+                        buildQrTargetUrl(url), 300, 300,
                         url.getQrForegroundColor() != null ? url.getQrForegroundColor() : "#0F172A",
                         url.getQrBackgroundColor() != null ? url.getQrBackgroundColor() : "#FFFFFF"
                 );
