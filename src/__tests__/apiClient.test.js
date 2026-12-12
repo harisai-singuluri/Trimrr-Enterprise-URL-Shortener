@@ -62,4 +62,17 @@ describe("apiClient & resolveAssetUrl", () => {
     assert.equal(calledUrl, "https://api.trimrr.example/api/urls");
   });
 
+  it("defaults to /api when VITE_API_BASE_URL is unset and keeps /api suffix when already present", async () => {
+    const defaultMod = await loadApiClientWithEnv({});
+    assert.equal(defaultMod.resolveAssetUrl("/uploads/a.png"), "/uploads/a.png");
+
+    const withApiMod = await loadApiClientWithEnv({
+      VITE_API_BASE_URL: "https://backend.trimrr.example/api/",
+    });
+    assert.equal(
+      withApiMod.resolveAssetUrl("/uploads/a.png"),
+      "https://backend.trimrr.example/uploads/a.png"
+    );
+  });
+
 });
