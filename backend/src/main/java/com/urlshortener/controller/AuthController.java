@@ -75,6 +75,7 @@ public class AuthController {
     }
 
     @PostMapping(value = "/register", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Register a new user with JSON payload")
     public ResponseEntity<UserResponse> registerUserJson(@Valid @RequestBody UserRegisterRequest request) {
         request.setEmail(request.getEmail().trim().toLowerCase(Locale.ROOT));
         request.setName(request.getName().trim());
