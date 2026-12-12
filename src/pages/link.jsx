@@ -161,7 +161,6 @@ const LinkPage = () => {
             </h1>
           </div>
 
-          {/* Short Link Action Bar */}
           <div className="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100 flex items-center justify-between gap-3">
             <a
               href={fullShortLink}
