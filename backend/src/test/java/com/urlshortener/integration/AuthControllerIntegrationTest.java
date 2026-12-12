@@ -277,4 +277,38 @@ class AuthControllerIntegrationTest {
                 .andExpect(jsonPath("$.role").value("authenticated"));
     }
 
+    @Test
+    @DisplayName("Input validation errors on register and login return HTTP 400 with field errors map")
+    void inputValidationErrorsReturnFieldErrorsMap() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "A",
+                                  "email": "not-an-email",
+                                  "password": "123"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Validation Error"))
+                .andExpect(jsonPath("$.message").value("Input validation failed"))
+                .andExpect(jsonPath("$.errors.name").value("Name must be between 2 and 50 characters"))
+                .andExpect(jsonPath("$.errors.email").value("Email should be valid"))
+                .andExpect(jsonPath("$.errors.password").value("Password must be between 6 and 200 characters"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "bad-email",
+                                  "password": ""
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Validation Error"))
+                .andExpect(jsonPath("$.errors.email").isString())
+                .andExpect(jsonPath("$.errors.password").isString());
+    }
 }
