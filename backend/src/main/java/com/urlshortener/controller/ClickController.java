@@ -59,6 +59,7 @@ public class ClickController {
     }
 
     @GetMapping("/urls")
+    @Operation(summary = "List click analytics for multiple URLs")
     public ResponseEntity<List<ClickResponse>> getClicksForUrls(
             @RequestParam("ids") List<Long> urlIds,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
