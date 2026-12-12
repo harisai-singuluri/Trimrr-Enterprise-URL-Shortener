@@ -4,7 +4,10 @@ import com.urlshortener.dto.ClickResponse;
 import com.urlshortener.exception.BadRequestException;
 import com.urlshortener.security.CustomUserDetails;
 import com.urlshortener.service.ClickService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
