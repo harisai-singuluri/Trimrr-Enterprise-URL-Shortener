@@ -154,7 +154,7 @@ public class UrlCacheService {
                 cache.entrySet().stream()
                         .sorted(Comparator.comparingLong(e -> e.getValue().lastAccessNanos))
                         .limit(targetRemovals)
-                        .map(java.util.Map.Entry::getKey)
+                        .map(Map.Entry::getKey)
                         .forEach(cache::remove);
             }
         } finally {
