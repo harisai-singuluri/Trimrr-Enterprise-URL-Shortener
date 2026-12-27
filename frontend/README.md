@@ -1,112 +1,103 @@
-# Trimrr Frontend
+# Trimrr Frontend (Next.js App Router + React 18 + TypeScript)
 
-Standalone web client for the **Trimrr Enterprise URL Platform**, built with **Next.js (App Router)**, **React 18**, **TypeScript**, and **Tailwind CSS**. It connects via REST/JSON to the independent Java Spring Boot backend inside `../backend`.
+Standalone web client for the **Trimrr Enterprise URL Platform**, engineered with **Next.js 14 (App Router)**, **React 18**, **strict TypeScript**, **Tailwind CSS**, and **Framer Motion**. It runs independently and communicates cleanly via REST/JSON with the Java Spring Boot backend in `../backend`.
 
-## Architecture Overview
+---
 
-The frontend and backend live in completely separate directories and deploy independently:
+## Core Product Features
 
-```text
-├── backend/     # Spring Boot 3 REST API (JWT Auth, Postgres/H2, ZXing QR Engine)
-└── frontend/    # Next.js App Router + React + TypeScript client
-```
+- **Short Link Creation & Custom Aliases**: Create random 6-character short codes or custom aliases (`3–50` URL-safe characters) with client and server validation.
+- **Password Shield (`/unlock/[code]`)**: Lock sensitive URLs behind an optional passcode; visitors enter and verify the key before receiving the destination link.
+- **Self-Destruct Burner Links & Scheduled Expiry**: Enforce optional `maxClicks` limits and local-timezone expiration dates (converted to UTC). Redirect tracking uses `await` + `keepalive: true` + `cache: "no-store"` so direct short URLs and QR scans respect exact usage caps.
+- **Branded QR Code Studio (`/qr-studio`)**: Customize QR foreground dots, background colors, resolution (`250px` / `350px` / `500px`), and error correction (`L` / `M` / `Q` / `H`), export high-resolution PNGs, and sync colors directly back to saved short links.
+- **Workspace Dashboard (`/dashboard`) & Link Analytics (`/link/[id]`)**: Search by title/alias/destination, filter by status (`All`, `Active`, `Protected`, `Burner`, `Paused/Expired`), sort (`Newest`, `Most Visited`, `Title A–Z`), toggle between Card and Table views, paginate results, pause/resume/edit/delete links, and inspect visitor city & device breakdowns via Recharts.
+- **Authentication Flow (`/auth`)**: Tabbed Sign In & Create Account screens with show/hide password controls, optional multipart avatar upload, demo account quick-fill (`demo@trimrr.com` / `password123`), and persistent JWT Bearer session verification.
 
-- Removing or replacing `frontend/` has zero impact on `backend/`.
-- All server communication happens through a typed HTTP layer (`src/services/`) and shared TypeScript domain interfaces (`src/types/`).
+---
 
-## Technology Stack
+## How Next.js, React, and TypeScript Work Together
 
-- **Next.js 14 (App Router)** — File-system routing, Server Components (`app/page.tsx`, `app/features/page.tsx`), automatic code splitting, and self-hosted fonts (`@fontsource-variable/inter`, `@fontsource-variable/plus-jakarta-sans`, `@fontsource/jetbrains-mono`).
-- **React 18** — Component composition, Context-backed auth state (`AuthContext`), and strict hooks boundaries (`"use client"` only on interactive subtrees).
-- **TypeScript (`strict: true`)** — Typed API payloads, responses, validation errors, and Radix UI wrappers.
-- **Tailwind CSS & Radix UI** — Pure-white commercial SaaS layout with accessible Dialog, DropdownMenu, Tabs, and Accordion primitives.
-- **Recharts** — Responsive location line charts and device-type breakdown pie charts.
-- **Vitest** — Fast unit test suite covering API client normalization, auth session management, URL/click service contracts, date helpers, and form validation.
+### 1. Next.js 14 (App Router & Rendering Strategy)
+- **Server Components by Default**: Informational routes (`src/app/page.tsx` and `src/app/features/page.tsx`) render cleanly on the server without shipping unnecessary presentation JavaScript.
+- **Targeted Client Boundaries (`"use client"`)**: Interactive islands (`ShortenPromptForm`, `Navbar`, `LoginForm`, `SignupForm`, `DashboardPage`, `LinkDetailPage`, `QrStudioPage`, `UnlockPage`, `[code]/page.tsx`) isolate hooks, DOM events, and `localStorage` cleanly.
+- **Route Priority**: Static routes (`/auth`, `/dashboard`, `/features`, `/qr-studio`, `/link/[id]`, `/unlock/[code]`) resolve ahead of the dynamic root catch-all resolver `src/app/[code]/page.tsx`.
+- **Self-Hosted Typography & Security Headers**: Self-hosted `@fontsource` fonts (`Inter`, `Plus Jakarta Sans`, `JetBrains Mono`) build cleanly offline/online without CLS, and `next.config.mjs` attaches `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, plus `/api`, `/r`, and `/uploads` proxy rewrites.
+
+### 2. React 18 (Composition, Hooks & Motion)
+- **`AuthContext` (`src/context/AuthContext.tsx`)**: Bootstraps session hydration (`GET /api/auth/me`) and exposes `user`, `isAuthenticated`, `loading`, `authReady`, `refreshUser`, and `signOut`.
+- **Reusable Hooks (`src/hooks/`)**:
+  - `useAsyncAction`: Manages loading/error/data state across typed API calls without stale-closure pitfalls.
+  - `useCopyToClipboard`: Centralizes clipboard writes and automatic timer cleanup across cards, tables, link details, and QR Studio.
+- **Framer Motion (`src/components/ui/motion.tsx`)**: Subtle page reveals and staggered grids wrapped in global `<MotionConfig reducedMotion="user">` inside `AppShell.tsx`.
+
+### 3. Strict TypeScript (`tsconfig.json`)
+- Configured with `"strict": true` and `"noUncheckedIndexedAccess": true`.
+- Shared contracts in `src/types/` (`ShortUrl`, `User`, `ClickRecord`, `ApiError`) align directly with backend Spring Boot DTOs (`UrlResponse`, `UserResponse`, `ClickResponse`).
+- Generic `apiClient<T>()` enforces compile-time response typing on every request and normalizes backend error payloads cleanly.
+
+---
 
 ## Folder Structure
 
 ```text
 frontend/
 ├── .env.example
-├── INTERVIEW_GUIDE.md
-├── next.config.mjs            # Security headers and /api, /r, /uploads dev rewrites
+├── .eslintrc.json
+├── next.config.mjs
 ├── tailwind.config.ts
 ├── tsconfig.json
+├── vitest.config.ts
 └── src/
-    ├── app/
-    │   ├── layout.tsx         # Root font setup, metadata, AuthProvider, AppShell
-    │   ├── page.tsx           # Landing page (Server Component + ShortenPromptForm)
-    │   ├── auth/page.tsx      # Sign In & Create Account tabs
-    │   ├── dashboard/page.tsx # Auth-guarded link workspace & metrics
-    │   ├── features/page.tsx  # Security & redirect architecture overview
-    │   ├── qr-studio/page.tsx # Branded QR customizer & PNG exporter
-    │   ├── link/[id]/page.tsx # Link edit/pause/delete controls + analytics charts
-    │   ├── unlock/[code]/page.tsx # Password Shield unlock screen
-    │   └── [code]/page.tsx    # Public short-code resolver & redirect handler
-    ├── components/            # Grouped UI primitives, layout shell, auth & dashboard dialogs
-    ├── context/               # Client AuthProvider + useAuth() hook
-    ├── hooks/                 # useAsyncAction generic async state hook
-    ├── lib/                   # Validation rules, UTC date codecs, QR download & cn helper
-    ├── services/              # Fetch-based API modules isolated from UI components
-    ├── types/                 # Request/response TypeScript interfaces
-    └── __tests__/             # Vitest unit test suites
+    ├── app/                  # App Router routes (/, /auth, /dashboard, /features, /qr-studio, /link/[id], /unlock/[code], /[code])
+    ├── components/
+    │   ├── analytics/        # DeviceBreakdownChart, LocationClicksChart (Recharts)
+    │   ├── auth/             # AuthGuard, LoginForm, SignupForm
+    │   ├── dashboard/        # WorkspaceShell, CreateLinkDialog, EditLinkDialog, LinkCard, LinkTable, QrColorFields
+    │   ├── landing/          # ShortenPromptForm, StatusQueryBanner
+    │   ├── layout/           # AppShell, Navbar (responsive mobile menu), Footer
+    │   └── ui/               # Accessible Radix/Tailwind UI primitives + PasswordInput + Motion helpers
+    ├── context/              # AuthProvider & useAuth
+    ├── hooks/                # useAsyncAction, useCopyToClipboard
+    ├── lib/                  # storage, validation, linkFilters, date, qr, cn
+    ├── services/             # apiClient, authService, urlService, clickService
+    ├── types/                # api.ts, auth.ts, click.ts, url.ts
+    └── __tests__/            # Vitest unit suites
 ```
 
-## Setup and Local Execution
+---
 
-### 1. Start the Backend API
+## Local Setup & Scripts
 
-From `../backend`, ensure the Spring Boot server is running on port `8080`:
+### Prerequisites
+- Node.js `20+` and npm
+- Running Java backend on `http://localhost:8080` (`cd ../backend && mvn spring-boot:run`)
 
-```bash
-cd ../backend
-mvn spring-boot:run
-```
-
-### 2. Configure Environment Variables
-
+### Environment Variables
 Copy `.env.example` to `.env.local`:
 
 ```bash
 cp .env.example .env.local
 ```
 
-Available variables:
+- `NEXT_PUBLIC_API_BASE_URL` — Defaults to `/api`. In production (Vercel), set this to your backend API URL (for example `https://url-shortner-1-2xvr.onrender.com/api`).
+- `BACKEND_INTERNAL_URL` — Optional dev/server rewrite target (defaults to `http://127.0.0.1:8080` locally, or `https://url-shortner-1-2xvr.onrender.com` on Vercel).
 
-- `NEXT_PUBLIC_API_BASE_URL` — Defaults to `/api`. Locally Next.js proxies `/api/*` via `next.config.mjs`. In production (Vercel), set this to your backend API origin such as `https://your-backend.onrender.com/api`.
-- `BACKEND_INTERNAL_URL` — Server-side proxy target used by `next.config.mjs` during local development (defaults to `http://127.0.0.1:8080`).
-
-### 3. Install & Run
+### Commands
 
 ```bash
 npm install
-npm run dev
+npm run dev          # Start development server at http://localhost:3000
+npm run typecheck    # Strict TypeScript check (tsc --noEmit)
+npm run lint         # ESLint check (--max-warnings=0)
+npm test             # Run Vitest unit test suites
+npm run build        # Build Next.js production app
+npm run start        # Serve production build locally
 ```
 
-Open `http://localhost:3000`.
+---
 
-### Scripts
+## Vercel Deployment
 
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Start Next.js development server on port `3000` |
-| `npm run build` | Create production Next.js bundle |
-| `npm run start` | Serve the production build |
-| `npm run typecheck` | Run strict `tsc --noEmit` check |
-| `npm run lint` | Run ESLint with `--max-warnings=0` |
-| `npm test` | Run Vitest unit tests |
-
-## API Integration Contracts
-
-| Frontend Service | Endpoint(s) | Notes |
-|---|---|---|
-| `authService.ts` | `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me` | Stores JWT in `localStorage` and attaches `Authorization: Bearer <token>` on authenticated calls |
-| `urlService.ts` | `GET/POST /api/urls`, `GET/PUT/DELETE /api/urls/{id}`, `PUT /api/urls/{id}/status` | Full CRUD, color updates, pause/resume toggle |
-| `urlService.ts` | `GET /api/urls/resolve/{code}`, `POST /api/urls/unlock/{code}`, `GET /api/urls/preview-qr` | Uses `cache: "no-store"` on resolve so burner click caps stay consistent |
-| `clickService.ts` | `POST /api/clicks`, `GET /api/clicks/url/{id}`, `GET /api/clicks/urls?ids=...` | Sends `keepalive: true` and awaits click claim before navigating |
-
-## Production Deployment (Vercel)
-
-1. Import the repository into Vercel and set **Root Directory** to `frontend`.
-2. Add environment variable `NEXT_PUBLIC_API_BASE_URL` pointing to your deployed Java backend API origin (for example `https://your-backend.onrender.com/api`).
-3. Deploy with the automatically detected Next.js framework preset.
+1. Import the repository in Vercel and set **Root Directory** to `frontend`.
+2. Add environment variable `NEXT_PUBLIC_API_BASE_URL` set to `https://url-shortner-1-2xvr.onrender.com/api` (or your deployed backend URL).
+3. Deploy cleanly with the Next.js framework preset.

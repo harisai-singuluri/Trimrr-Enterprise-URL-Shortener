@@ -36,7 +36,6 @@ Trimrr-Enterprise-URL-Shortener/
 │   ├── package.json
 │   ├── tsconfig.json
 │   ├── .env.example
-│   ├── INTERVIEW_GUIDE.md
 │   └── README.md
 ├── .github/workflows/ci.yml
 ├── docker-compose.yml
@@ -131,12 +130,6 @@ npm run dev            # Starts on http://localhost:3000
 
 - **Backend (Render / Docker)**: Deploy via root [`Dockerfile`](Dockerfile) or [`docker-compose.yml`](docker-compose.yml) with PostgreSQL credentials (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`), a strong `JWT_SECRET`, and `FRONTEND_URL`.
 - **Frontend (Vercel)**: Import this repository with **Root Directory** set to `frontend`, and configure `NEXT_PUBLIC_API_BASE_URL` pointing to your deployed backend `/api` origin.
-
----
-
-## 🎯 Interview Preparation
-
-See [`frontend/INTERVIEW_GUIDE.md`](frontend/INTERVIEW_GUIDE.md) for a walkthrough of the Next.js App Router architecture, TypeScript contracts, JWT auth lifecycle, atomic burner click consistency, and Spring Boot integration.
 
 ---
 
