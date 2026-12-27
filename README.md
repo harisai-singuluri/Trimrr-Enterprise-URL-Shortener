@@ -4,8 +4,8 @@
 [![Backend API](https://img.shields.io/badge/Live%20Backend-url--shortner--1--2xvr.onrender.com-green?style=for-the-badge&logo=render&logoColor=white)](https://url-shortner-1-2xvr.onrender.com)
 [![Java 21](https://img.shields.io/badge/Java-21%20LTS-orange?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.3.1-brightgreen?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/)
-[![React 18](https://img.shields.io/badge/React-18.2-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Next.js 14](https://img.shields.io/badge/Next.js-14%20App%20Router-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 ---
 
@@ -14,111 +14,48 @@
 - 🚀 **Live Website (Frontend)**: [https://trimrr-urlshortner.vercel.app/](https://trimrr-urlshortner.vercel.app/)
 - ⚙️ **Live Backend API**: [https://url-shortner-1-2xvr.onrender.com](https://url-shortner-1-2xvr.onrender.com)
 - 📖 **Interactive Swagger API Docs**: [https://url-shortner-1-2xvr.onrender.com/swagger-ui/index.html](https://url-shortner-1-2xvr.onrender.com/swagger-ui/index.html)
-- ⚡ **Demo Login Credentials (One-Click Auto-Fill available on screen)**:
+- ⚡ **Demo Login Credentials (Quick-fill button on `/auth`)**:
   - **Email**: `demo@trimrr.com`
   - **Password**: `password123`
 
 ---
 
-## 📌 What is Trimrr? (In Simple Words)
+## 🗂️ Repository Architecture
 
-**Trimrr** is a modern, high-speed web application that transforms long, messy web addresses (like `https://leetcode.com/u/harisai_singuluri/`) into short, clean, professional links (like `https://trimrr-urlshortner.vercel.app/demo77`).
-
-Unlike ordinary URL shorteners, Trimrr comes with powerful extra capabilities:
-1. **🔒 Password Shield**: Lock any sensitive link with a secret passcode. Visitors must enter the passcode before being redirected.
-2. **⏱️ Self-Destruct / Burner Links**: Set a maximum click limit (e.g. 1 click or 25 clicks). Once that limit is reached, the link automatically self-destructs and stops working.
-3. **🎨 Custom Branded QR Studio**: Generate high-resolution QR codes using your company's custom brand colors (custom foreground and background colors) that can be scanned immediately from any smartphone camera.
-4. **⚡ Sub-15ms Ultra-Fast Redirection**: Visitors get redirected to their destination in less than 15 milliseconds because visitor tracking runs in the background without making the user wait.
-5. **📊 Real-Time Analytics**: Visual dashboards showing total clicks, device types (Mobile vs. Desktop), operating systems, and browsers used by visitors.
-
----
-
-## 🛠️ Technologies Used & Why We Chose Them
-
-| Technology | Role | Why We Chose It (The Advantage) |
-|---|---|---|
-| **Java 21 LTS** | Backend Language | The latest Long-Term Support Java. It includes **Virtual Threads** (Project Loom), which lets the server handle thousands of visitor clicks at the same time using very little computer memory. |
-| **Spring Boot 3.3** | Backend Framework | The industry gold standard for production backends. It provides ready-to-use dependency injection, automated database configuration, and enterprise-grade reliability. |
-| **Spring Security 6 & JWT** | Security Layer | Provides stateless authentication using JSON Web Tokens (JWT). The server verifies who you are securely without storing session memory for every user. Passwords are encrypted with **BCrypt**. |
-| **Google ZXing** | QR Code Engine | A high-performance library that turns web addresses into crisp 2D QR code images on the server. We customized it to support custom brand colors. |
-| **Spring Data JPA & Hibernate** | Database Access | Lets us interact with database tables using plain Java objects instead of writing raw, error-prone SQL queries manually. |
-| **H2 & PostgreSQL** | Databases | **H2 (In-Memory)** allows instant local development with zero database setup. **PostgreSQL** provides heavy-duty production data storage on the cloud. |
-| **React 18 & Vite** | Frontend Framework | React allows building fast, reusable components. Vite compiles and bundles the code in seconds for blazing-fast page loads. |
-| **Tailwind CSS & Radix UI** | Styling & UI | Provides a clean, modern **pure-white design** with accessible dropdowns, modals, and tabs that look like a top-tier SaaS product. |
-| **Render & Vercel** | Cloud Deployment | **Render** hosts our Dockerized Java Spring Boot backend. **Vercel** delivers our React frontend globally with sub-second edge distribution. |
-
----
-
-## 🔄 How the Frontend & Backend Connect (The Big Picture)
+This repository maintains strict separation between two independently runnable applications:
 
 ```text
-[ User / Smartphone ]
-         │
-         ▼
-[ React 18 Frontend on Vercel ]  ──(HTTP / JSON via apiClient.js)──▶  [ Spring Boot 3 Backend on Render ]
-  https://trimrr-urlshortner.vercel.app                                     https://url-shortner-1-2xvr.onrender.com
-                                                                                  │
-                                                                   ┌──────────────┴──────────────┐
-                                                                   ▼                             ▼
-                                                            [ Database: H2/PostgreSQL ]   [ Google ZXing QR Engine ]
+Trimrr-Enterprise-URL-Shortener/
+├── backend/              # Standalone Java 21 + Spring Boot 3 REST API
+│   ├── src/
+│   ├── pom.xml
+│   ├── Dockerfile
+│   └── README.md
+├── frontend/             # Standalone Next.js (App Router) + React 18 + TypeScript app
+│   ├── src/
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── .env.example
+│   ├── INTERVIEW_GUIDE.md
+│   └── README.md
+├── .github/workflows/ci.yml
+├── docker-compose.yml
+├── Dockerfile
+└── README.md
 ```
 
-1. **Browsing & Interaction**:
-   - The user opens `https://trimrr-urlshortner.vercel.app/` in their browser.
-   - The browser loads the React application.
-2. **API Communication**:
-   - Every time you log in, shorten a link, or view analytics, the frontend calls the backend REST API at `https://url-shortner-1-2xvr.onrender.com/api` using modern `fetch()` requests.
-   - If you are logged in, your browser automatically attaches your secret **JWT Bearer Token** in the HTTP request header (`Authorization: Bearer <token>`).
-3. **Database & QR Engine**:
-   - The Spring Boot backend checks your token, performs the requested action, generates any branded QR code needed using Google ZXing, saves the details in the database, and returns clean JSON data back to React.
-4. **Instant Redirection**:
-   - When someone visits `https://trimrr-urlshortner.vercel.app/demo77`, the frontend asks the backend for the destination link, starts redirecting the user immediately, and silently notifies the backend to record analytics in the background.
+- Removing `frontend/` does not affect `backend/`.
+- Every service boundary communicates strictly over REST/JSON and multipart uploads.
 
 ---
 
-## 🔍 How Each Feature Works Internally (Simple & Clear)
+## 📌 Core Platform Capabilities
 
-### 1. 🔒 Password Shield (Passcode-Protected Links)
-- **Step 1 (Creation)**: When creating a link, you type an optional password (for example: `MySecret123`).
-- **Step 2 (Encryption)**: Spring Boot does not store `MySecret123` in plain text. It passes it through **BCrypt**, which turns it into a one-way scrambled cryptographic hash.
-- **Step 3 (Visitor Interception)**: When a visitor opens the short link, the system sees that `password` is set, so it stops and displays the **/unlock** page.
-- **Step 4 (Verification)**: The visitor enters the passcode. The backend compares what they typed with the scrambled hash using `BCryptPasswordEncoder.matches()`. If it matches, the secret link opens; if not, an error message appears.
-
----
-
-### 2. ⏱️ Self-Destruct / Burner Links (Click Limits)
-- **Step 1 (Setting the limit)**: When creating a link, you can enter a click limit (e.g., `1` for a single-use confidential document, or `50` for a limited giveaway).
-- **Step 2 (Counting clicks)**: Each time someone visits the link, the backend adds `+1` to the link's click counter.
-- **Step 3 (Auto-Deactivation)**: If `clickCount >= maxClicks`, the backend immediately flips `isActive = false` in the database.
-- **Step 4 (Destruction message)**: Anyone trying to open the link after that gets a clean, friendly message: *"This burner link reached its maximum click limit and has self-destructed."*
-
----
-
-### 3. 🎨 Custom Branded QR Studio
-- **Step 1 (Choose Colors)**: In the UI, you choose your brand colors (e.g. Indigo `#4F46E5` for the QR dots and White `#FFFFFF` for the background).
-- **Step 2 (Matrix Calculation)**: Google ZXing on the server creates a 2D grid matrix of the web address.
-- **Step 3 (Color Rendering)**: We use ZXing's `MatrixToImageConfig(fgColor, bgColor)` to paint the dark dots in your chosen color and the light dots in your background color.
-- **Step 4 (Streaming to Browser)**: The server turns the image into a Base64 text string (`data:image/png;base64,...`) and sends it directly to the frontend.
-- **Why this is smart**: It does not take up hard drive space on the server because no `.png` files are saved on disk — the image is generated in computer memory in under 1 millisecond!
-
----
-
-### 4. ⚡ Sub-15ms Non-Blocking Redirections
-- **The Problem with Old Shorteners**: Usually, when you click a short link, the server makes you wait while it looks up your IP address, detects your city and country, finds your device name, and writes everything to a database before redirecting you. This causes noticeable lag.
-- **Trimrr's Solution**:
-  1. As soon as the visitor clicks the short link, the server immediately returns the destination web address.
-  2. The visitor's browser redirects right away.
-  3. Meanwhile, Spring Boot's `@Async` worker records the analytics in the background on a separate worker thread.
-  4. Result: The visitor redirects in **less than 15 milliseconds**!
-
----
-
-### 5. 🚀 Production Scalability & Security Hardening (100k+ RPM Architecture)
-- **Database Indexes & Atomic Concurrency**: Indexed columns (`short_url`, `custom_url`, `user_id`, `expires_at`, `url_id`, `created_at`) plus atomic JPQL click-claiming updates (`claimBurnerClickAtomic`) ensure single-use burner links cannot be over-used under concurrent burst traffic.
-- **Bounded Hot-Link Cache & Async Thread Pool**: Frequently visited short links are served from a bounded 50,000-entry in-memory TTL cache (`UrlCacheService`), while click analytics run on a dedicated bounded `clickAnalyticsExecutor` (`AsyncConfig`) with HikariCP & Tomcat concurrency tuning.
-- **Per-IP Rate Limiting & Brute-Force Defense**: `RateLimitingFilter` guards `/api/auth/login`, `/api/auth/register`, and `/api/urls/unlock/**` against brute-force attacks (HTTP `429` JSON + `X-RateLimit-*` headers) while allowing high-throughput public redirects.
-- **UTC Timeline Synchronization & Input Guards**: All expiration timestamps normalize to UTC (`FlexibleLocalDateTimeDeserializer` / `UtcLocalDateTimeSerializer`), dangerous non-HTTP schemes (`javascript:`, `data:`) and reserved routes are blocked, and unauthorized link/analytics access returns HTTP `403`.
-- **Frontend Route Code-Splitting**: All React pages load dynamically via `React.lazy` + Rollup `manualChunks` so Vercel bundles stay lean and build with zero chunk-size warnings.
+1. **🔒 Password Shield**: Lock confidential links with salted **BCrypt** encryption. Visitors verify the passcode on a dedicated unlock screen (`/unlock/[code]`) before the destination URL is revealed.
+2. **⏱️ Self-Destruct / Burner Links**: Enforce exact click limits (`maxClicks`) and UTC-normalized expiration timestamps (`expiresAt`). Both direct `/r/{code}` redirects and scanned QR codes stop consistently upon limit exhaustion.
+3. **🎨 Custom Branded QR Studio**: Style foreground and background hex colors, dimensions (`250px`–`500px`), and ECC (`L`/`M`/`Q`/`H`) via Google ZXing in memory, and sync color themes straight to your managed short links.
+4. **⚡ Sub-15ms Redirection Pipeline**: Positive + negative in-memory caching (`UrlCacheService`), Java 21 Virtual Threads, atomic SQL click counters, and `@Async` analytics logging keep redirect latency low at scale.
+5. **📊 Workspace Dashboard & Analytics**: Search, filter (`All`, `Active`, `Protected`, `Burner`, `Paused/Expired`), sort, paginate, switch between Card and Table management views, and analyze city/device metrics with Recharts.
 
 ---
 
@@ -130,77 +67,76 @@ erDiagram
     URLS ||--o{ CLICKS : "receives"
 
     USERS {
-        Long id PK "Unique User ID"
-        String email "User login email (Unique)"
-        String password "Encrypted password (BCrypt)"
-        String name "User's full name"
-        Timestamp created_at "Registration date"
+        Long id PK
+        String email "Unique login email"
+        String password "BCrypt hash"
+        String name
+        Timestamp created_at
     }
 
     URLS {
-        Long id PK "Unique Link ID"
-        String title "Custom name given by user"
-        String original_url "The long destination URL"
-        String short_url "Random short code (e.g. y05LM2)"
-        String custom_url "Custom alias (e.g. my-link)"
-        String qr_code "Base64 image string of the QR code"
-        String password "Encrypted passcode (Optional)"
-        Integer max_clicks "Self-destruct limit (Optional)"
-        Integer click_count "Total visits counter"
-        Boolean is_active "Whether the link is active or paused"
+        Long id PK
+        String title
+        String original_url
+        String short_url "Unique 6-char code"
+        String custom_url "Optional alias"
+        String qr_code "Base64 PNG"
+        String password "Optional BCrypt passcode"
+        Integer max_clicks "Optional self-destruct limit"
+        Integer click_count
+        Boolean is_active
+        Timestamp expires_at
     }
 
     CLICKS {
-        Long id PK "Unique Click Record ID"
-        Long url_id FK "Which URL was clicked"
-        String device "Desktop / Mobile / Tablet"
-        String browser "Chrome / Safari / Firefox"
-        String os "Windows / macOS / Android / iOS"
-        Timestamp created_at "Exact time of visit"
+        Long id PK
+        Long url_id FK
+        String device
+        String browser
+        String os
+        Timestamp created_at
     }
 ```
 
 ---
 
-## 💻 How to Run the Project on Your Computer
+## 💻 Setup, Execution & Testing
 
-### 1. Run the Backend (Java 21)
+See [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md) for full details.
+
+### 1. Start the Backend (`backend/`)
+
 ```bash
-# Move to the backend directory
 cd backend
-
-# Run with in-memory H2 database (Zero installation needed)
-mvn spring-boot:run
+mvn clean test         # Run unit & integration tests (H2 in PostgreSQL mode)
+mvn spring-boot:run    # Starts on http://localhost:8080
 ```
-- Backend runs at: `http://localhost:8080`
-- Swagger API Docs: `http://localhost:8080/swagger-ui/index.html`
 
-### 2. Run the Frontend (React + Vite)
-In a new terminal window in the project root:
+### 2. Start the Frontend (`frontend/`)
+
 ```bash
-# Install packages
+cd frontend
+cp .env.example .env.local
 npm install
-
-# Start development server
-npm run dev
+npm run typecheck      # TypeScript strict check
+npm run lint           # ESLint (--max-warnings=0)
+npm test               # Vitest unit suites
+npm run build          # Production Next.js build
+npm run dev            # Starts on http://localhost:3000
 ```
-- Open `http://localhost:5173` in your browser.
 
 ---
 
-## 🎯 How to Explain This Project in Interviews (Recruiter Guide)
+## ☁️ Production Deployment
 
-When interviewers ask about this project, here is how you can explain it in simple, confident English:
+- **Backend (Render / Docker)**: Deploy via root [`Dockerfile`](Dockerfile) or [`docker-compose.yml`](docker-compose.yml) with PostgreSQL credentials (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`), a strong `JWT_SECRET`, and `FRONTEND_URL`.
+- **Frontend (Vercel)**: Import this repository with **Root Directory** set to `frontend`, and configure `NEXT_PUBLIC_API_BASE_URL` pointing to your deployed backend `/api` origin.
 
-> *"I built **Trimrr**, a high-performance URL shortener and branded QR platform. Instead of a basic single-page app, I designed it as an enterprise-grade full-stack system using **Java 21 and Spring Boot 3** on the backend and **React 18 with Tailwind CSS** on the frontend.*
->
-> *I focused on four real-world engineering challenges:*
-> 1. *First, **sub-15ms redirection latency**: I decoupled analytics recording from the critical redirect path using Spring's `@Async` background execution, so visitors redirect instantly while click metadata is logged concurrently.*
-> 2. *Second, **link security**: I added a Password Shield where confidential links are protected using salted BCrypt encryption and verified through an interstitial screen.*
-> 3. *Third, **self-destructing links**: Users can set maximum click limits for one-time links, which auto-deactivate upon threshold exhaustion.*
-> 4. *Fourth, **server-side branded QR generation**: Using Google ZXing in headless mode, the backend dynamically calculates color bit-matrices and streams Base64 PNGs on the fly with zero disk storage overhead.*
->
-> *Both the backend and frontend are live in production on Render and Vercel with complete automated test coverage."*
+---
+
+## 🎯 Interview Preparation
+
+See [`frontend/INTERVIEW_GUIDE.md`](frontend/INTERVIEW_GUIDE.md) for a walkthrough of the Next.js App Router architecture, TypeScript contracts, JWT auth lifecycle, atomic burner click consistency, and Spring Boot integration.
 
 ---
 

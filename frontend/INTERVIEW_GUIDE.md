@@ -79,5 +79,14 @@ The codebase separates concerns into four clear layers:
 
 ## 6. Form Validation & Timezone Safety
 
-- **Validation (`src/lib/validation.ts`)**: Pure functions validate emails, password minimum lengths (`>= 6`), link title requirements, `http://` / `https://` protocol checks (blocking `javascript:` or `data:` payloads), future expiration timestamps, 4-char minimum link passcodes, and integer `maxClicks >= 1`.
-- **Timezone Safety (`src/lib/date.ts`)**: `<input type="datetime-local">` values are timezone-less strings in local time; `toUtcIsoString()` converts them to standard UTC ISO timestamps (`...Z`) before sending to the Java backend, and `toLocalDateTimeInput()` restores UTC timestamps cleanly back into the user's browser timezone when editing in `EditLinkDialog`.
+- **Aligned Validation (`src/lib/validation.ts`)**: Mirrors backend Bean Validation and `UrlService` constraints directly in the client—validating emails, password lengths (`>= 6`), safe `http://`/`https://` protocols, custom alias rules (`^[a-zA-Z0-9_-]{3,50}$`, blocking reserved routes), future expiration timestamps, 4-char link passcodes, and integer `maxClicks` bounds (`1..1,000,000`).
+- **Timezone Safety (`src/lib/date.ts`)**: `<input type="datetime-local">` values omit timezones; `toUtcIsoString()` normalizes them to UTC ISO strings (`...Z`) before calling Spring Boot, and `toLocalDateTimeInput()` restores UTC timestamps back to the user's browser timezone when editing in `EditLinkDialog`.
+
+---
+
+## 7. Full-Stack Spring Boot & Dashboard Design Notes
+
+- **Dashboard Workspace (`WorkspaceShell`, `LinkTable`, `linkFilters.ts`)**: Pure filtering/sorting/pagination functions (`filterAndSortLinks`, `computeLinkFilterCounts`, `paginateList`) keep workspace transformations predictable and unit-tested while letting users toggle seamlessly between QR Cards and a dense Management Table.
+- **Reusable Controls & Motion (`PasswordInput`, `motion.tsx`)**: A shared `PasswordInput` handles show/hide toggles cleanly across Login, Signup, Link Creation, and Unlock gates without duplicated state. `MotionConfig reducedMotion="user"` respects OS accessibility preferences across Framer Motion transitions.
+- **Spring Boot Integrity (`UrlService` + `ClickRepository`)**: Deleting a link runs `clickRepository.deleteAllByUrlId(id)` inside a `@Transactional` boundary before removing the parent `Url` record, preventing foreign-key constraint failures when cleaning up tracked links.
+
