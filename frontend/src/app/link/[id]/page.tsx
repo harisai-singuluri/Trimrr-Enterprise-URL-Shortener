@@ -31,6 +31,7 @@ import {AuthGuard} from "@/components/auth/AuthGuard";
 import {DeviceBreakdownChart} from "@/components/analytics/DeviceBreakdownChart";
 import {LocationClicksChart} from "@/components/analytics/LocationClicksChart";
 import {EditLinkDialog} from "@/components/dashboard/EditLinkDialog";
+import {WorkspaceShell} from "@/components/dashboard/WorkspaceShell";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
@@ -113,25 +114,26 @@ function LinkDetailContent() {
   const totalClicks = Math.max(clickList.length, url?.clickCount || 0);
 
   return (
-    <div className="flex flex-col gap-8 pb-16 pt-4">
-      {(loading || loadingStats) && (
-        <div className="h-1 w-full overflow-hidden rounded-full bg-indigo-100">
-          <div className="h-full w-1/3 animate-pulse rounded-full bg-indigo-600" />
+    <WorkspaceShell>
+      <div className="flex flex-col gap-6">
+        {(loading || loadingStats) && (
+          <div className="h-1 w-full overflow-hidden rounded-full bg-indigo-100">
+            <div className="h-full w-1/3 animate-pulse rounded-full bg-indigo-600" />
+          </div>
+        )}
+
+        <div>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-slate-900"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Dashboard
+          </Link>
         </div>
-      )}
 
-      <div>
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-slate-900"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Dashboard
-        </Link>
-      </div>
-
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-        <div className="flex flex-col gap-6 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm lg:col-span-5">
+        <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-12">
+          <div className="flex flex-col gap-6 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm xl:col-span-5">
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               {url && (
@@ -302,7 +304,7 @@ function LinkDetailContent() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 lg:col-span-7">
+        <div className="flex flex-col gap-6 xl:col-span-7">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-4">
               <div>
@@ -352,7 +354,8 @@ function LinkDetailContent() {
           </Card>
         </div>
       </div>
-    </div>
+      </div>
+    </WorkspaceShell>
   );
 }
 
