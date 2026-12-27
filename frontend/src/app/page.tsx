@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {Suspense} from "react";
 import {
   ArrowRight,
   BarChart3,
@@ -16,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import {ShortenPromptForm} from "@/components/landing/ShortenPromptForm";
+import {StatusQueryBanner} from "@/components/landing/StatusQueryBanner";
 import {
   Accordion,
   AccordionContent,
@@ -23,6 +25,12 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import {Button} from "@/components/ui/button";
+import {
+  FadeIn,
+  RevealOnScroll,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/ui/motion";
 
 const TRUST_METRICS = [
   {
@@ -161,54 +169,59 @@ const TEAM_USE_CASES = [
 export default function LandingPage() {
   return (
     <div className="flex flex-col items-center pb-20 pt-8 sm:pt-14">
-      <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50/90 px-4 py-2 text-xs font-semibold text-indigo-700 shadow-sm sm:text-sm">
-        <Sparkles className="h-4 w-4 text-indigo-600" />
-        <span>Enterprise URL Platform &bull; Built for Speed &amp; Security</span>
-      </div>
+      <Suspense fallback={null}>
+        <StatusQueryBanner />
+      </Suspense>
 
-      <h1 className="mb-5 max-w-4xl text-center text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-6xl lg:text-7xl">
-        Shorten Links with <br />
-        <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-rose-500 bg-clip-text text-transparent">
-          Superpowers &amp; Security
-        </span>
-      </h1>
+      <FadeIn className="flex flex-col items-center">
+        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50/90 px-4 py-2 text-xs font-semibold text-indigo-700 shadow-sm sm:text-sm">
+          <Sparkles className="h-4 w-4 text-indigo-600" />
+          <span>Enterprise URL Platform &bull; Built for Speed &amp; Security</span>
+        </div>
 
-      <p className="mb-8 max-w-2xl px-2 text-center text-base leading-relaxed text-slate-600 sm:text-lg">
-        Create fast, customizable short URLs with passcode protection,
-        self-destruct click limits, branded QR code styling, and non-blocking
-        real-time analytics.
-      </p>
+        <h1 className="mb-5 max-w-4xl text-center text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-6xl lg:text-7xl">
+          Shorten Links with <br />
+          <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-rose-500 bg-clip-text text-transparent">
+            Superpowers &amp; Security
+          </span>
+        </h1>
 
-      <ShortenPromptForm />
+        <p className="mb-8 max-w-2xl px-2 text-center text-base leading-relaxed text-slate-600 sm:text-lg">
+          Create fast, customizable short URLs with passcode protection,
+          self-destruct click limits, branded QR code styling, and non-blocking
+          real-time analytics.
+        </p>
 
-      <div className="mt-8 grid w-full max-w-4xl grid-cols-2 gap-3 lg:grid-cols-4">
+        <ShortenPromptForm />
+      </FadeIn>
+
+      <StaggerContainer className="mt-8 grid w-full max-w-4xl grid-cols-2 gap-3 lg:grid-cols-4">
         {TRUST_METRICS.map((metric) => {
           const Icon = metric.icon;
           return (
-            <div
-              key={metric.label}
-              className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-sm"
-            >
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${metric.tone}`}
-              >
-                <Icon className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-extrabold leading-tight tabular-nums text-slate-900 sm:text-base">
-                  {metric.value}
+            <StaggerItem key={metric.label}>
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-sm transition hover:border-slate-300">
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${metric.tone}`}
+                >
+                  <Icon className="h-4 w-4" />
                 </div>
-                <div className="truncate text-[11px] font-medium text-slate-500">
-                  {metric.label}
+                <div className="min-w-0">
+                  <div className="text-sm font-extrabold leading-tight tabular-nums text-slate-900 sm:text-base">
+                    {metric.value}
+                  </div>
+                  <div className="truncate text-[11px] font-medium text-slate-500">
+                    {metric.label}
+                  </div>
                 </div>
               </div>
-            </div>
+            </StaggerItem>
           );
         })}
-      </div>
+      </StaggerContainer>
 
       <section className="mt-20 w-full max-w-5xl">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
+        <RevealOnScroll className="mx-auto mb-10 max-w-2xl text-center">
           <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
             Core Capabilities
           </span>
@@ -218,45 +231,44 @@ export default function LandingPage() {
           <p className="mt-2 text-sm text-slate-500 sm:text-base">
             Every short link is backed by production controls built for privacy and high throughput.
           </p>
-        </div>
+        </RevealOnScroll>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <StaggerContainer className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {FEATURE_PILLARS.map((feature) => {
             const Icon = feature.icon;
             return (
-              <div
-                key={feature.title}
-                className="flex flex-col justify-between gap-5 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition hover:border-slate-300 hover:shadow-md sm:p-7"
-              >
-                <div>
-                  <div className="mb-4 flex items-center justify-between gap-3">
-                    <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl border ${feature.iconBox}`}
-                    >
-                      <Icon className="h-5 w-5" />
+              <StaggerItem key={feature.title}>
+                <div className="flex h-full flex-col justify-between gap-5 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md sm:p-7">
+                  <div>
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <div
+                        className={`flex h-11 w-11 items-center justify-center rounded-xl border ${feature.iconBox}`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <span
+                        className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${feature.tagStyle}`}
+                      >
+                        {feature.tag}
+                      </span>
                     </div>
-                    <span
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${feature.tagStyle}`}
-                    >
-                      {feature.tag}
-                    </span>
+                    <h3 className="mb-2 text-lg font-bold text-slate-900">
+                      {feature.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-slate-600">
+                      {feature.description}
+                    </p>
                   </div>
-                  <h3 className="mb-2 text-lg font-bold text-slate-900">
-                    {feature.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-slate-600">
-                    {feature.description}
-                  </p>
-                </div>
 
-                <div className="flex items-center gap-2 border-t border-slate-100 pt-3.5 text-xs font-medium text-slate-700">
-                  <CheckCircle2 className={`h-4 w-4 shrink-0 ${feature.accentIcon}`} />
-                  <span>{feature.highlight}</span>
+                  <div className="flex items-center gap-2 border-t border-slate-100 pt-3.5 text-xs font-medium text-slate-700">
+                    <CheckCircle2 className={`h-4 w-4 shrink-0 ${feature.accentIcon}`} />
+                    <span>{feature.highlight}</span>
+                  </div>
                 </div>
-              </div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerContainer>
       </section>
 
       <section className="mt-24 w-full max-w-5xl">

@@ -10,6 +10,7 @@ import {
   Zap,
 } from "lucide-react";
 import {Button} from "@/components/ui/button";
+import {FadeIn, RevealOnScroll} from "@/components/ui/motion";
 
 export const metadata: Metadata = {
   title: "Capabilities",
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 export default function FeaturesPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-8">
-      <div className="mx-auto mb-16 max-w-3xl text-center">
+      <FadeIn className="mx-auto mb-16 max-w-3xl text-center">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm sm:text-sm">
           <Sparkles className="h-4 w-4 text-indigo-600" />
           <span>Enterprise Platform Architecture</span>
@@ -34,10 +35,11 @@ export default function FeaturesPage() {
         <p className="text-base leading-relaxed text-slate-600 sm:text-lg">
           Security controls, synchronized QR generation, and non-blocking click telemetry engineered for reliable production scale.
         </p>
-      </div>
+      </FadeIn>
 
       {/* Password Shield */}
-      <section className="grid grid-cols-1 items-center gap-8 border-b border-slate-100 py-10 lg:grid-cols-12">
+      <RevealOnScroll>
+        <section className="grid grid-cols-1 items-center gap-8 border-b border-slate-100 py-10 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-6">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-indigo-600">
             <Lock className="h-6 w-6" />
@@ -84,8 +86,10 @@ export default function FeaturesPage() {
           </div>
         </div>
       </section>
+      </RevealOnScroll>
 
       {/* Self-Destruct Burner Links */}
+      <RevealOnScroll>
       <section className="grid grid-cols-1 items-center gap-8 border-b border-slate-100 py-12 lg:grid-cols-12">
         <div className="order-2 lg:order-1 lg:col-span-6">
           <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-6 shadow-sm">
@@ -136,8 +140,10 @@ export default function FeaturesPage() {
           </ul>
         </div>
       </section>
+      </RevealOnScroll>
 
       {/* Branded QR Studio */}
+      <RevealOnScroll>
       <section className="grid grid-cols-1 items-center gap-8 border-b border-slate-100 py-12 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-6">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-100 bg-violet-50 text-violet-600">
@@ -187,6 +193,7 @@ export default function FeaturesPage() {
           </div>
         </div>
       </section>
+      </RevealOnScroll>
 
       {/* Bottom CTA */}
       <div className="mt-16 flex flex-col items-center rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 p-8 text-center text-white shadow-2xl sm:p-12">

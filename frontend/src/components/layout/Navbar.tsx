@@ -3,13 +3,16 @@
 import Link from "next/link";
 import {usePathname, useRouter} from "next/navigation";
 import {useEffect, useState} from "react";
+import {AnimatePresence, motion} from "framer-motion";
 import {
   LayoutDashboard,
   Layers,
   Link2,
   Link as LinkIcon,
   LogOut,
+  Menu,
   QrCode,
+  X,
 } from "lucide-react";
 import {useAuth} from "@/context/AuthContext";
 import {resolveAssetUrl} from "@/services/apiClient";
@@ -28,12 +31,17 @@ export function Navbar() {
   const router = useRouter();
   const {user, isAuthenticated, signOut} = useAuth();
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const avatarSrc = resolveAssetUrl(user?.profilePic);
 
   useEffect(() => {
     setAvatarFailed(false);
   }, [avatarSrc]);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   const initials = (user?.name || "U")
     .split(" ")
@@ -96,13 +104,15 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <Link
-            href="/qr-studio"
-            aria-label="Open QR Studio"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 md:hidden"
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 md:hidden"
           >
-            <QrCode className="h-4 w-4 text-violet-600" />
-          </Link>
+            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
 
           {!isAuthenticated ? (
             <div className="flex items-center gap-2">
@@ -188,6 +198,42 @@ export function Navbar() {
           )}
         </div>
       </nav>
+
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{opacity: 0, height: 0}}
+            animate={{opacity: 1, height: "auto"}}
+            exit={{opacity: 0, height: 0}}
+            transition={{duration: 0.2}}
+            className="overflow-hidden md:hidden"
+          >
+            <div className="mt-3 flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50/90 p-2">
+              <Link href="/" className={navLinkClass("/")}>
+                Home
+              </Link>
+              <Link href="/qr-studio" className={navLinkClass("/qr-studio")}>
+                <QrCode className="h-3.5 w-3.5 text-violet-600" />
+                QR Studio
+              </Link>
+              <Link href="/features" className={navLinkClass("/features")}>
+                <Layers className="h-3.5 w-3.5 text-indigo-600" />
+                Features
+              </Link>
+              {isAuthenticated ? (
+                <Link href="/dashboard" className={navLinkClass("/dashboard")}>
+                  <LayoutDashboard className="h-3.5 w-3.5 text-emerald-600" />
+                  Dashboard
+                </Link>
+              ) : (
+                <Link href="/auth" className={navLinkClass("/auth")}>
+                  Sign In
+                </Link>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

@@ -17,6 +17,7 @@ import {downloadQrPng} from "@/lib/qr";
 import type {QrPreviewParams, ShortUrl} from "@/types/url";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
+import {FadeIn} from "@/components/ui/motion";
 
 const QR_PALETTES = [
   {name: "Indigo Modern", fg: "#4F46E5", bg: "#FFFFFF"},
@@ -146,7 +147,7 @@ export default function QrStudioPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-8">
-      <div className="mx-auto mb-12 max-w-3xl text-center">
+      <FadeIn className="mx-auto mb-12 max-w-3xl text-center">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-100 bg-violet-50 px-3.5 py-1.5 text-xs font-semibold text-violet-700 shadow-sm sm:text-sm">
           <Palette className="h-4 w-4 text-violet-600" />
           <span>Branded QR Code Studio</span>
@@ -160,7 +161,7 @@ export default function QrStudioPage() {
         <p className="text-base text-slate-600 sm:text-lg">
           Style QR matrices to match your brand palette with configurable contrast, dimensions, error correction, and instant 300 DPI PNG export.
         </p>
-      </div>
+      </FadeIn>
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-6 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8 lg:col-span-7">
