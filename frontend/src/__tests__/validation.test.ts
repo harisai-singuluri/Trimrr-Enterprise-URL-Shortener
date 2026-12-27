@@ -27,10 +27,11 @@ describe("validation helpers", () => {
     });
   });
 
-  it("enforces future expiration, 4-char passcodes, and positive integer maxClicks on links", () => {
+  it("enforces future expiration, custom alias syntax, 4-char passcodes, and maxClicks bounds on links", () => {
     const errors = validateLinkForm({
       title: "",
       destinationUrl: "ftp://invalid.com",
+      customUrl: "dashboard",
       expiresAt: "2020-01-01T00:00",
       password: "12",
       maxClicks: "0",
@@ -38,8 +39,20 @@ describe("validation helpers", () => {
 
     expect(errors.title).toBe("Title is required");
     expect(errors.destinationUrl).toBe("Must be a valid URL starting with http:// or https://");
+    expect(errors.customUrl).toBe("This alias is reserved by the platform");
     expect(errors.expiresAt).toBe("Expiration date must be in the future");
     expect(errors.password).toBe("Passcode must be at least 4 characters");
-    expect(errors.maxClicks).toBe("Click limit must be a whole number of at least 1");
+    expect(errors.maxClicks).toBe(
+      "Click limit must be a whole number between 1 and 1,000,000"
+    );
+
+    const badAliasChars = validateLinkForm({
+      title: "Valid",
+      destinationUrl: "https://trimrr.dev",
+      customUrl: "bad alias!",
+      maxClicks: "2000000",
+    });
+    expect(badAliasChars.customUrl).toContain("3-50 characters");
+    expect(badAliasChars.maxClicks).toContain("1,000,000");
   });
 });

@@ -10,7 +10,7 @@ import {
   getLocalTimeZone,
   toUtcIsoString,
 } from "@/lib/date";
-import {validateLinkForm, type ValidationErrors} from "@/lib/validation";
+import {validateLinkForm, type LinkValidationField, type ValidationErrors} from "@/lib/validation";
 import {Button} from "@/components/ui/button";
 import {
   Dialog,
@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import {ErrorBanner} from "@/components/ui/error-banner";
 import {Input} from "@/components/ui/input";
+import {PasswordInput} from "@/components/ui/password-input";
 
 interface FormState {
   title: string;
@@ -56,7 +57,7 @@ export function CreateLinkDialog() {
     initialFormState(prefillLink || "")
   );
   const [fieldErrors, setFieldErrors] = useState<
-    ValidationErrors<"title" | "destinationUrl" | "expiresAt" | "password" | "maxClicks">
+    ValidationErrors<LinkValidationField>
   >({});
 
   const localTimeZone = useMemo(() => getLocalTimeZone(), []);
@@ -96,6 +97,7 @@ export function CreateLinkDialog() {
     const validation = validateLinkForm({
       title: formValues.title,
       destinationUrl: formValues.longUrl,
+      customUrl: formValues.customUrl,
       expiresAt: formValues.expiresAt,
       password: formValues.password,
       maxClicks: formValues.maxClicks,
@@ -191,6 +193,7 @@ export function CreateLinkDialog() {
                 onChange={handleChange}
               />
             </div>
+            <ErrorBanner message={fieldErrors.customUrl} />
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -233,9 +236,8 @@ export function CreateLinkDialog() {
               <Lock className="h-3.5 w-3.5 text-indigo-600" />
               Passcode Protection (Optional)
             </label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="new-password"
               placeholder="Set a secret passcode (min 4 chars)"
               value={formValues.password}
