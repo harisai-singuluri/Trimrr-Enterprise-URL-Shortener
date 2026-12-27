@@ -24,7 +24,7 @@ export default function FeaturesPage() {
       <FadeIn className="mx-auto mb-16 max-w-3xl text-center">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm sm:text-sm">
           <Sparkles className="h-4 w-4 text-indigo-600" />
-          <span>Enterprise Platform Architecture</span>
+          <span>Next.js App Router &bull; React 18 &bull; TypeScript Architecture</span>
         </div>
         <h1 className="mb-4 text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl lg:text-6xl">
           Under the Hood: <br />
@@ -193,6 +193,41 @@ export default function FeaturesPage() {
           </div>
         </div>
       </section>
+      </RevealOnScroll>
+
+      {/* Bottom CTA */}
+      <RevealOnScroll>
+        <section className="py-12">
+          <div className="mb-8 text-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+              Modern Web Architecture
+            </span>
+            <h2 className="mt-1.5 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+              Engineered with Next.js, React &amp; Strict TypeScript
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="font-bold text-slate-900">Next.js App Router</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                Server Components render landing and documentation routes fast while Client Components isolate interactive forms, modals, and charts.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="font-bold text-slate-900">Strict TypeScript Contracts</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                Shared interfaces across URLs, users, clicks, and API errors enforce compile-time safety between React views and REST endpoints.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="font-bold text-slate-900">React Workspace State</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                Centralized AuthContext, custom clipboard/async hooks, and accessible Radix primitives deliver fast, responsive workflows.
+              </p>
+            </div>
+          </div>
+        </section>
       </RevealOnScroll>
 
       {/* Bottom CTA */}
