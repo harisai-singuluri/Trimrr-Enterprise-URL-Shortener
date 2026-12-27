@@ -8,6 +8,7 @@ import com.urlshortener.entity.User;
 import com.urlshortener.exception.BadRequestException;
 import com.urlshortener.exception.ForbiddenException;
 import com.urlshortener.exception.ResourceNotFoundException;
+import com.urlshortener.repository.ClickRepository;
 import com.urlshortener.repository.UrlRepository;
 import com.urlshortener.service.QrCodeService;
 import com.urlshortener.service.UrlCacheService;
@@ -38,6 +39,9 @@ class UrlServiceUnitTest {
 
     @Mock
     private UrlRepository urlRepository;
+
+    @Mock
+    private ClickRepository clickRepository;
 
     @Mock
     private QrCodeService qrCodeService;
@@ -289,6 +293,7 @@ class UrlServiceUnitTest {
 
         urlService.deleteUrl(80L, owner.getId());
         verify(urlCacheService, times(2)).evict("sh80", "cu80");
+        verify(clickRepository).deleteAllByUrlId(80L);
         verify(urlRepository).delete(owned);
     }
 

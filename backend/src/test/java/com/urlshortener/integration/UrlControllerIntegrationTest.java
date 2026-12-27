@@ -313,4 +313,45 @@ class UrlControllerIntegrationTest {
                 .andExpect(jsonPath("$.error").value("Bad Request"))
                 .andExpect(jsonPath("$.message").value("Malformed request payload or invalid date/value format."));
     }
+
+    @Test
+    @DisplayName("DELETE /api/urls/{id} cascades and removes click analytics rows cleanly")
+    void deleteUrlRemovesRecordedClicksWithoutFkViolation() throws Exception {
+        String jwt = registerAndLogin("cascade-delete");
+
+        MvcResult createdResult = mockMvc.perform(post("/api/urls")
+                        .header("Authorization", "Bearer " + jwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Tracked Delete Target",
+                                  "originalUrl": "https://example.com/tracked"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        long urlId = objectMapper.readTree(createdResult.getResponse().getContentAsString())
+                .get("id").asLong();
+
+        mockMvc.perform(post("/api/clicks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "urlId": %d,
+                                  "device": "desktop",
+                                  "browser": "Chrome",
+                                  "os": "macOS"
+                                }
+                                """.formatted(urlId)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/urls/" + urlId)
+                        .header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/urls/" + urlId)
+                        .header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isNotFound());
+    }
 }
