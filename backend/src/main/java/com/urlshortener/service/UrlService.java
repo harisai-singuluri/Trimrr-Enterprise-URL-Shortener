@@ -8,6 +8,7 @@ import com.urlshortener.entity.User;
 import com.urlshortener.exception.BadRequestException;
 import com.urlshortener.exception.ForbiddenException;
 import com.urlshortener.exception.ResourceNotFoundException;
+import com.urlshortener.repository.ClickRepository;
 import com.urlshortener.repository.UrlRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,6 +42,7 @@ public class UrlService {
     private static final String SHORT_CODE_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
     private final UrlRepository urlRepository;
+    private final ClickRepository clickRepository;
     private final QrCodeService qrCodeService;
     private final PasswordEncoder passwordEncoder;
     private final UrlCacheService urlCacheService;
@@ -50,10 +52,12 @@ public class UrlService {
     private String frontendUrl;
 
     public UrlService(UrlRepository urlRepository,
+                      ClickRepository clickRepository,
                       QrCodeService qrCodeService,
                       PasswordEncoder passwordEncoder,
                       UrlCacheService urlCacheService) {
         this.urlRepository = urlRepository;
+        this.clickRepository = clickRepository;
         this.qrCodeService = qrCodeService;
         this.passwordEncoder = passwordEncoder;
         this.urlCacheService = urlCacheService;
@@ -284,6 +288,7 @@ public class UrlService {
     public void deleteUrl(Long id, Long userId) {
         Url url = findOwnedUrl(id, userId, "You do not have permission to delete this URL");
         urlCacheService.evict(url.getShortUrl(), url.getCustomUrl());
+        clickRepository.deleteAllByUrlId(id);
         urlRepository.delete(url);
     }
 
