@@ -25,6 +25,7 @@ import {
 } from "@/services/urlService";
 import {getClicksForUrl} from "@/services/clickService";
 import {useAsyncAction} from "@/hooks/useAsyncAction";
+import {useCopyToClipboard} from "@/hooks/useCopyToClipboard";
 import {downloadQrPng} from "@/lib/qr";
 import type {ShortUrl} from "@/types/url";
 import {AuthGuard} from "@/components/auth/AuthGuard";
@@ -43,7 +44,7 @@ function LinkDetailContent() {
   const router = useRouter();
 
   const [url, setUrl] = useState<ShortUrl | null>(null);
-  const [copied, setCopied] = useState(false);
+  const {copied, copy} = useCopyToClipboard();
 
   const {loading, error, execute: fetchUrl} = useAsyncAction(getUrlById);
   const {
@@ -105,9 +106,7 @@ function LinkDetailContent() {
 
   const copyShortLink = () => {
     if (!linkCode) return;
-    void navigator.clipboard.writeText(fullShortUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    copy(fullShortUrl);
   };
 
   const clickList = stats || [];

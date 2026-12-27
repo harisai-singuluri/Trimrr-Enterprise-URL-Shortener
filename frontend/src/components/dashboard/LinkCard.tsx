@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import {deleteUrl, toggleUrlStatus} from "@/services/urlService";
 import {useAsyncAction} from "@/hooks/useAsyncAction";
+import {useCopyToClipboard} from "@/hooks/useCopyToClipboard";
 import {downloadQrPng} from "@/lib/qr";
 import type {ShortUrl} from "@/types/url";
 import {Badge} from "@/components/ui/badge";
@@ -30,7 +31,7 @@ interface LinkCardProps {
 
 export function LinkCard({url: initialUrl, onRefresh}: LinkCardProps) {
   const [url, setUrl] = useState<ShortUrl>(initialUrl);
-  const [copied, setCopied] = useState(false);
+  const {copied, copy} = useCopyToClipboard();
 
   useEffect(() => {
     setUrl(initialUrl);
@@ -45,11 +46,7 @@ export function LinkCard({url: initialUrl, onRefresh}: LinkCardProps) {
   const fullShortUrl = `${origin}/${linkCode}`;
   const displayShortUrl = `${host}/${linkCode}`;
 
-  const handleCopy = () => {
-    void navigator.clipboard.writeText(fullShortUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const handleCopy = () => copy(fullShortUrl);
 
   const handleToggle = async () => {
     const updated = await runToggle({id: url.id, isActive: !url.isActive});

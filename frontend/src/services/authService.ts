@@ -1,23 +1,11 @@
+import {
+  clearAuthStorage,
+  getAuthToken,
+  setAuthToken,
+  setStoredUser,
+} from "@/lib/storage";
 import {apiClient} from "./apiClient";
 import type {AuthResponse, LoginPayload, RegisterPayload, User} from "@/types/auth";
-
-function persistSession(token: string | null, user: User): void {
-  if (typeof globalThis.localStorage === "undefined") {
-    return;
-  }
-  if (token) {
-    globalThis.localStorage.setItem("token", token);
-  }
-  globalThis.localStorage.setItem("user", JSON.stringify(user));
-}
-
-export function clearSessionStorage(): void {
-  if (typeof globalThis.localStorage === "undefined") {
-    return;
-  }
-  globalThis.localStorage.removeItem("token");
-  globalThis.localStorage.removeItem("user");
-}
 
 export async function login(payload: LoginPayload): Promise<User> {
   const response = await apiClient<AuthResponse>("/auth/login", {
@@ -33,7 +21,8 @@ export async function login(payload: LoginPayload): Promise<User> {
     ...response.user,
     role: response.user.role || "authenticated",
   };
-  persistSession(response.token, user);
+  setAuthToken(response.token);
+  setStoredUser(user);
   return user;
 }
 
@@ -62,11 +51,7 @@ export async function register(payload: RegisterPayload): Promise<User> {
 }
 
 export async function getCurrentUser(): Promise<User | null> {
-  if (typeof globalThis.localStorage === "undefined") {
-    return null;
-  }
-  const token = globalThis.localStorage.getItem("token");
-  if (!token) {
+  if (!getAuthToken()) {
     return null;
   }
 
@@ -76,14 +61,14 @@ export async function getCurrentUser(): Promise<User | null> {
       ...user,
       role: user.role || "authenticated",
     };
-    persistSession(null, normalized);
+    setStoredUser(normalized);
     return normalized;
   } catch {
-    clearSessionStorage();
+    clearAuthStorage();
     return null;
   }
 }
 
 export function logout(): void {
-  clearSessionStorage();
+  clearAuthStorage();
 }

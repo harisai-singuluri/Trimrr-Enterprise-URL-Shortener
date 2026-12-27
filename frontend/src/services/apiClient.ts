@@ -1,3 +1,7 @@
+import {
+  clearAuthStorage,
+  getAuthToken,
+} from "@/lib/storage";
 import {ApiError, type ApiErrorBody} from "@/types/api";
 
 const STATUS_FALLBACK_MESSAGES: Record<number, string> = {
@@ -38,23 +42,8 @@ export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
 }
 
-function getStoredToken(): string | null {
-  if (typeof globalThis.localStorage === "undefined") {
-    return null;
-  }
-  return globalThis.localStorage.getItem("token");
-}
-
-function clearStoredSession(): void {
-  if (typeof globalThis.localStorage === "undefined") {
-    return;
-  }
-  globalThis.localStorage.removeItem("token");
-  globalThis.localStorage.removeItem("user");
-}
-
 export async function apiClient<T>(endpoint: string, options: ApiRequestOptions = {}): Promise<T> {
-  const token = getStoredToken();
+  const token = getAuthToken();
   const headers = new Headers(options.headers);
 
   if (token && !headers.has("Authorization")) {
@@ -90,7 +79,7 @@ export async function apiClient<T>(endpoint: string, options: ApiRequestOptions 
 
   if (!response.ok) {
     if (response.status === 401 && !endpoint.includes("/auth/login")) {
-      clearStoredSession();
+      clearAuthStorage();
     }
 
     let message =

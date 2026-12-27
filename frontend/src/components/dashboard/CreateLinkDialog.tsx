@@ -2,7 +2,8 @@
 
 import {useEffect, useMemo, useState, type ChangeEvent} from "react";
 import {useRouter, useSearchParams} from "next/navigation";
-import {Calendar, Flame, Lock, Plus, QrCode, Sparkles} from "lucide-react";
+import {Calendar, Flame, Lock, Plus, Sparkles} from "lucide-react";
+import {QrColorFields} from "@/components/dashboard/QrColorFields";
 import {createUrl} from "@/services/urlService";
 import {useAsyncAction} from "@/hooks/useAsyncAction";
 import {
@@ -274,45 +275,17 @@ export function CreateLinkDialog() {
             <ErrorBanner message={fieldErrors.maxClicks} />
           </div>
 
-          <div className="flex flex-col gap-2 rounded-xl border border-violet-100 bg-violet-50/50 p-3.5">
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-violet-900">
-              <QrCode className="h-3.5 w-3.5 text-violet-600" />
-              Custom QR Studio Colors
-            </span>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-violet-200 bg-white p-2">
-                <input
-                  type="color"
-                  id="qrForegroundColor"
-                  value={formValues.qrForegroundColor}
-                  onChange={handleChange}
-                  className="h-7 w-7 cursor-pointer rounded border-0"
-                />
-                <div className="text-xs text-slate-600">
-                  <span className="block font-medium">QR Dots</span>
-                  <span className="font-mono text-[10px] text-slate-400">
-                    {formValues.qrForegroundColor}
-                  </span>
-                </div>
-              </label>
-
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-violet-200 bg-white p-2">
-                <input
-                  type="color"
-                  id="qrBackgroundColor"
-                  value={formValues.qrBackgroundColor}
-                  onChange={handleChange}
-                  className="h-7 w-7 cursor-pointer rounded border-0"
-                />
-                <div className="text-xs text-slate-600">
-                  <span className="block font-medium">Background</span>
-                  <span className="font-mono text-[10px] text-slate-400">
-                    {formValues.qrBackgroundColor}
-                  </span>
-                </div>
-              </label>
-            </div>
-          </div>
+          <QrColorFields
+            label="Custom QR Studio Colors"
+            fgColor={formValues.qrForegroundColor}
+            bgColor={formValues.qrBackgroundColor}
+            onFgChange={(hex) =>
+              setFormValues((prev) => ({...prev, qrForegroundColor: hex}))
+            }
+            onBgChange={(hex) =>
+              setFormValues((prev) => ({...prev, qrBackgroundColor: hex}))
+            }
+          />
 
           <ErrorBanner message={error?.message} />
         </div>

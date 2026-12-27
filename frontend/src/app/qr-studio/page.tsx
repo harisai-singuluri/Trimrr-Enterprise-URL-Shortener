@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import {useAuth} from "@/context/AuthContext";
 import {getUserUrls, previewQrCode, updateUrl} from "@/services/urlService";
+import {useCopyToClipboard} from "@/hooks/useCopyToClipboard";
 import {downloadQrPng} from "@/lib/qr";
 import type {QrPreviewParams, ShortUrl} from "@/types/url";
 import {Button} from "@/components/ui/button";
@@ -51,7 +52,7 @@ export default function QrStudioPage() {
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const {copied, copy} = useCopyToClipboard();
 
   useEffect(() => {
     let active = true;
@@ -139,11 +140,7 @@ export default function QrStudioPage() {
     }
   };
 
-  const handleCopyText = () => {
-    void navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const handleCopyText = () => copy(text);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-8">

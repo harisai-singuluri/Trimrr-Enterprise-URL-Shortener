@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import {deleteUrl, toggleUrlStatus} from "@/services/urlService";
+import {useCopyToClipboard} from "@/hooks/useCopyToClipboard";
 import {downloadQrPng} from "@/lib/qr";
 import type {ShortUrl} from "@/types/url";
 import {Badge} from "@/components/ui/badge";
@@ -27,7 +28,7 @@ interface LinkTableProps {
 }
 
 export function LinkTable({urls, onRefresh, onStatusUpdated}: LinkTableProps) {
-  const [copiedId, setCopiedId] = useState<number | null>(null);
+  const {copiedKey, copy} = useCopyToClipboard(1800);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -36,9 +37,7 @@ export function LinkTable({urls, onRefresh, onStatusUpdated}: LinkTableProps) {
 
   const copyUrl = (item: ShortUrl) => {
     const code = item.customUrl || item.shortUrl;
-    void navigator.clipboard.writeText(`${origin}/${code}`);
-    setCopiedId(item.id);
-    setTimeout(() => setCopiedId(null), 1800);
+    copy(`${origin}/${code}`, String(item.id));
   };
 
   const handleToggle = async (item: ShortUrl) => {
@@ -150,7 +149,7 @@ export function LinkTable({urls, onRefresh, onStatusUpdated}: LinkTableProps) {
                           aria-label={`Copy ${item.title}`}
                           className="rounded p-0.5 text-indigo-500 hover:bg-indigo-100"
                         >
-                          {copiedId === item.id ? (
+                          {copiedKey === String(item.id) ? (
                             <Check className="h-3.5 w-3.5 text-emerald-600" />
                           ) : (
                             <Copy className="h-3.5 w-3.5" />
